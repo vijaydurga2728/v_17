@@ -53,7 +53,7 @@ The NAS100 feed has no real quotes from about 16:15 to 02:00 NY before mid-2018:
 02:00 repeats the last price (100% repeated bars in every month checked from 2015-06 to 2018-03; 0% from
 2018-06). In those years the Asian range is a single price, and H1/H4 candles overnight are flat, so the
 London setup and the bias rules are not meaningful before mid-2018. Restricted to clean data
-(2018-06-01 .. 2023-03-31, 1,207 valid days) the count is **6 orders** (London 4, NY AM 2) — about 1.3 per
+(2018-06-01 .. 2023-03-31, 1,207 valid days; exact feed cutover found later is 2018-04-12, see 2026-12-03-data-audit-overnight-filler.md) the count is **6 orders** (London 4, NY AM 2) — about 1.3 per
 year. At that rate the full 11.8-year history would give roughly 15, far below 200. The verdict holds
 with or without the early years.
 
