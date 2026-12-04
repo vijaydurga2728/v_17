@@ -6,8 +6,6 @@ echo ===========================================================================
 echo            FTMO $10,000 CHALLENGE LIVE AUTOMATED TRADING BOT
 echo ===============================================================================
 echo  Active Schedule: Monday - Friday, 24/5 Automated Execution
-echo  London Session:   1:30 PM - 2:30 PM IST (03:00 - 04:00 NY) :: GBPUSD, EURUSD
-echo  Cash Open Drive:  8:00 PM - 9:00 PM IST (09:30 - 10:30 NY) :: US30, USTEC, US500
 echo  NY AM Session:    8:30 PM - 9:30 PM IST (10:00 - 11:00 NY) :: XAUUSD (Gold), EURUSD
 echo  NY PM Session:   12:30 AM - 1:30 AM IST (14:00 - 15:00 NY) :: US30, USTEC, US500, EURUSD
 echo  Target:          FTMO $10,000 Step 1 (+10%% / +$1,000)

@@ -37,6 +37,7 @@ import numpy as np
 import pandas as pd
 
 from v17.setups.c22_silver_bullet import (
+    ASIA_END as C22_ASIA_END,
     SPECS as C22_SPECS,
     Bars,
     DayContext,
@@ -119,6 +120,13 @@ SYMBOL_CURRENCY_MAP = {
 
 LOG_DIR = REPO / "out" / "live_ftmo"
 MAX_TRADES_PER_DAY: Final[int] = 4
+DAILY_LOSS_LIMIT_USD: Final[float] = -100.0
+
+# Every order this bot sends carries BOT_MAGIC. Orders placed before the magic
+# number existed are recognised by their "C22_" comment prefix.
+BOT_MAGIC: Final[int] = 220022
+BOT_COMMENT_PREFIX: Final[str] = "C22_"
+DEAL_ENTRY_IN: Final[int] = 0
 
 
 def log_audit_event(event_type: str, details: dict) -> None:
@@ -235,6 +243,53 @@ def get_ist_now() -> datetime:
     return datetime.now(UTC).astimezone(IST)
 
 
+def is_bot_owned(item: object) -> bool:
+    """True for orders/positions/deals created by this bot (magic or legacy comment)."""
+    if int(getattr(item, "magic", 0) or 0) == BOT_MAGIC:
+        return True
+    return str(getattr(item, "comment", "") or "").startswith(BOT_COMMENT_PREFIX)
+
+
+def compute_daily_pnl(deals: list, positions: list, day_start_server_ts: int) -> float:
+    """Today's bot PnL: closed deals since day start + floating PnL of open bot positions.
+
+    A bot position is identified by its opening (DEAL_ENTRY_IN) deal being bot-owned;
+    every later deal on that position_id (SL, TP, manual close) is counted, because
+    SL/TP deals do not reliably carry the magic number or comment.
+    `day_start_server_ts` is in broker-server epoch seconds, like `deal.time`.
+    """
+    bot_position_ids = {
+        d.position_id for d in deals if d.entry == DEAL_ENTRY_IN and is_bot_owned(d)
+    }
+    realized = sum(
+        float(d.profit) + float(d.commission) + float(d.swap) + float(getattr(d, "fee", 0.0))
+        for d in deals
+        if d.position_id in bot_position_ids and d.entry != DEAL_ENTRY_IN and d.time >= day_start_server_ts
+    )
+    # Commission charged on entry also belongs to today's cost if the entry is today.
+    realized += sum(
+        float(d.commission) + float(getattr(d, "fee", 0.0))
+        for d in deals
+        if d.position_id in bot_position_ids and d.entry == DEAL_ENTRY_IN and d.time >= day_start_server_ts
+    )
+    floating = sum(float(p.profit) + float(p.swap) for p in positions if is_bot_owned(p))
+    return realized + floating
+
+
+def market_filling_type(info: object, mt5_module: object) -> int:
+    """Pick a filling mode the symbol accepts for market (DEAL) orders.
+
+    IC Markets symbols advertise IOC only; an unset type_filling defaults to FOK,
+    which such symbols reject. Preference: IOC, then FOK, then RETURN.
+    """
+    mode = int(getattr(info, "filling_mode", 0) or 0)
+    if mode & int(getattr(mt5_module, "SYMBOL_FILLING_IOC", 2)):
+        return int(mt5_module.ORDER_FILLING_IOC)
+    if mode & int(getattr(mt5_module, "SYMBOL_FILLING_FOK", 1)):
+        return int(mt5_module.ORDER_FILLING_FOK)
+    return int(mt5_module.ORDER_FILLING_RETURN)
+
+
 def spread_exceeds_limit(spread_px: float, limit: float, point: float) -> bool:
     """True if live spread is strictly above the limit.
 
@@ -242,6 +297,47 @@ def spread_exceeds_limit(spread_px: float, limit: float, point: float) -> bool:
     evaluates to 0.00010000000000021, which a bare `>` wrongly rejects).
     """
     return spread_px > limit + 0.5 * point
+
+
+def closed_bars_only(rates: np.ndarray, server_now: int) -> np.ndarray:
+    """Keep only fully closed M1 bars that belong to fully closed M5 buckets.
+
+    Backtest parity: c22 only ever evaluates closed candles. MT5 position 0 is
+    the still-forming M1 bar, and the last M5 bucket is usually partial; using
+    either lets an FVG be "seen" before its candle has closed.
+    `server_now` and `rates["time"]` are both broker-server epoch seconds.
+    """
+    closed = rates[rates["time"] + 60 <= server_now]
+    if len(closed) == 0:
+        return closed
+    last_close = int(closed["time"][-1]) + 60
+    m5_boundary = last_close - (last_close % 300)
+    return closed[closed["time"] < m5_boundary]
+
+
+def setup_still_valid(
+    side: int,
+    entry: float,
+    anchor: float,
+    bid_l: np.ndarray,
+    bid_h: np.ndarray,
+    ask_l: np.ndarray,
+    ask_h: np.ndarray,
+    start: int,
+) -> bool:
+    """Replay the backtest's pre-fill loop on bars after candle 3 closed.
+
+    Returns False if the structural anchor broke (backtest cancels the setup) or
+    the entry was already touched (backtest is already in the trade; a late
+    limit placed now would be a different trade).
+    """
+    for m in range(start, len(bid_l)):
+        if side == 1:
+            if bid_l[m] <= anchor or ask_l[m] <= entry:
+                return False
+        elif ask_h[m] >= anchor or bid_h[m] >= entry:
+            return False
+    return True
 
 
 def is_in_window(now_dt: datetime, start_h: int, start_m: int, end_h: int, end_m: int) -> bool:
@@ -369,7 +465,37 @@ class FTMOLiveEngine:
             self.state["date"] = today_str
             self.state["trades_today"] = 0
             self.state["daily_pnl"] = 0.0
+            self.state["slots_taken"] = []
             self.save_state()
+
+    def server_offset_sec(self) -> int:
+        """Broker server time minus UTC, rounded to whole hours."""
+        tick = self.mt5.symbol_info_tick("EURUSD")
+        if tick is None:
+            raise RuntimeError("no EURUSD tick for server-time offset")
+        return round((tick.time - int(datetime.now(UTC).timestamp())) / 3600.0) * 3600
+
+    def read_daily_pnl(self) -> float:
+        """Bot PnL since 00:00 NY today (closed deals + open positions)."""
+        offset = self.server_offset_sec()
+        ny_midnight = get_ny_now().replace(hour=0, minute=0, second=0, microsecond=0)
+        day_start_server = int(ny_midnight.timestamp()) + offset
+        # Look back 3 days so the opening deal of any position still counted is included.
+        frm = datetime.fromtimestamp(day_start_server - 3 * 86400, UTC)
+        to = datetime.fromtimestamp(int(datetime.now(UTC).timestamp()) + offset + 86400, UTC)
+        deals = self.mt5.history_deals_get(frm, to)
+        if deals is None:
+            raise RuntimeError(f"history_deals_get failed: {self.mt5.last_error()}")
+        positions = self.mt5.positions_get() or []
+        return compute_daily_pnl(list(deals), list(positions), day_start_server)
+
+    def bot_orders(self, symbol: str | None = None) -> list:
+        got = self.mt5.orders_get(symbol=symbol) if symbol else self.mt5.orders_get()
+        return [o for o in (got or []) if is_bot_owned(o)]
+
+    def bot_positions(self, symbol: str | None = None) -> list:
+        got = self.mt5.positions_get(symbol=symbol) if symbol else self.mt5.positions_get()
+        return [p for p in (got or []) if is_bot_owned(p)]
 
     def audit_ftmo_limits(self) -> tuple[bool, str]:
         """Verify account is within FTMO parameters."""
@@ -381,8 +507,12 @@ class FTMOLiveEngine:
         if acc.equity < 9000.0:
             return False, f"CRITICAL: Equity ${acc.equity:,.2f} below FTMO $9,000 floor! HALTING."
 
-        # 2. Daily Loss Circuit Breaker (-1.0% / -$100)
-        if self.state["daily_pnl"] <= -100.0:
+        # 2. Daily Loss Circuit Breaker (-1.0% / -$100), from real bot deals + floating PnL.
+        try:
+            self.state["daily_pnl"] = self.read_daily_pnl()
+        except Exception as e:  # never trade blind: a failed read halts new entries
+            return False, f"CIRCUIT BREAKER: cannot read today's PnL ({e}). Halting new entries."
+        if self.state["daily_pnl"] <= DAILY_LOSS_LIMIT_USD:
             return False, f"CIRCUIT BREAKER: Daily loss ${self.state['daily_pnl']:.2f} reached -1.0% limit. Trading halted for today."
 
         # 3. Daily Trade Limit: max 4 trades/day (user configured)
@@ -470,6 +600,11 @@ class FTMOLiveEngine:
         now_utc_epoch = int(datetime.now(UTC).timestamp())
         server_offset_sec = round((tick.time - now_utc_epoch) / 3600.0) * 3600
 
+        # Backtest parity (#5): closed M1 bars in closed M5 buckets only.
+        rates = closed_bars_only(rates, now_utc_epoch + server_offset_sec)
+        if len(rates) < 120:
+            return None
+
         # Construct Bars
         ts_utc_ns = (rates["time"] - server_offset_sec).astype(np.int64) * 1_000_000_000
         bid_o = rates["open"].astype(np.float64)
@@ -509,14 +644,38 @@ class FTMOLiveEngine:
         if len(idxs_today) < 10:
             return None
 
-        intra_h = float(np.max(bars.mid_h[idxs_today]))
-        intra_l = float(np.min(bars.mid_l[idxs_today]))
+        # Window bounds (NY) for this slot
+        if "PM" in window_name:
+            win_start_h, win_start_m = 14, 0
+            win_end_h, win_end_m = 15, 0
+        elif "OPEN_DRIVE" in window_name:
+            win_start_h, win_start_m = 9, 30
+            win_end_h, win_end_m = 10, 30
+        elif "LDN" in window_name:
+            win_start_h, win_start_m = 3, 0
+            win_end_h, win_end_m = 4, 0
+        else:
+            win_start_h, win_start_m = 10, 0
+            win_end_h, win_end_m = 11, 0
+
+        # Backtest parity (#2): day context is frozen at window start, exactly as
+        # c22.compute_day_context does. Using bars up to "now" let the ADR filter
+        # and DOL direction flip mid-window.
+        mins_ny = dt_ny.hour * 60 + dt_ny.minute
+        pre_ws_mask = today_mask & (mins_ny < win_start_h * 60 + win_start_m)
+        idxs_pre = np.where(pre_ws_mask)[0]
+        if len(idxs_pre) <= 5:
+            return None
+        intra_h = float(np.max(bars.mid_h[idxs_pre]))
+        intra_l = float(np.min(bars.mid_l[idxs_pre]))
         intra_range = intra_h - intra_l
         adr_exhausted = intra_range >= 0.80 * adr10
 
-        # Asian Reference Range: 00:00 to 02:00 NY for London; 00:00 to 09:30 NY for AM
-        cutoff_h, cutoff_m = (2, 0) if "LDN" in window_name else (9, 30)
-        asia_mask = today_mask & ((dt_ny.hour < cutoff_h) | ((dt_ny.hour == cutoff_h) & (dt_ny.minute < cutoff_m)))
+        # Backtest parity (#3): reference-range cutoff per window from c22.ASIA_END
+        # (LDN 02:00, AM 09:30, PM 13:30, OPEN_DRIVE 09:30 NY).
+        asia_key = next(k for k in ("OPEN_DRIVE", "LDN", "PM", "AM") if k in window_name)
+        cutoff_h, cutoff_m = C22_ASIA_END[asia_key]
+        asia_mask = today_mask & (mins_ny < cutoff_h * 60 + cutoff_m)
         idxs_asia = np.where(asia_mask)[0]
         if len(idxs_asia) > 0:
             asia_h = float(np.max(bars.mid_h[idxs_asia]))
@@ -524,9 +683,10 @@ class FTMOLiveEngine:
         else:
             asia_h, asia_l = intra_h, intra_l
 
-        # Two-Tier Draw on Liquidity (DOL) & Dealing Range Equilibrium
+        # Two-Tier Draw on Liquidity (DOL), judged at window start
         pdl_swept = (intra_l < pdl) or (intra_l < asia_l)
         pdh_swept = (intra_h > pdh) or (intra_h > asia_h)
+        ws_px = float(bars.mid_c[idxs_pre[-1]])
         cur_px = float(bars.mid_c[-1])
 
         if pdl_swept and not pdh_swept:
@@ -535,9 +695,9 @@ class FTMOLiveEngine:
             dol_side = -1  # Swept buy-side liquidity -> Magnet is sell-side (PDL/Asia Low)
         else:
             mid_range = (pdh + pdl) / 2.0
-            if cur_px < mid_range:
+            if ws_px < mid_range:
                 dol_side = 1  # In Discount -> seek Buy-side
-            elif cur_px > mid_range:
+            elif ws_px > mid_range:
                 dol_side = -1 # In Premium -> seek Sell-side
             else:
                 dol_side = 0
@@ -557,18 +717,6 @@ class FTMOLiveEngine:
 
         # Determine M5 window start and end
         m5_dt_ny = pd.to_datetime(m5.ts_start, unit="ns", utc=True).tz_convert(NY)
-        if "PM" in window_name:
-            win_start_h, win_start_m = 14, 0
-            win_end_h, win_end_m = 15, 0
-        elif "OPEN_DRIVE" in window_name:
-            win_start_h, win_start_m = 9, 30
-            win_end_h, win_end_m = 10, 30
-        elif "LDN" in window_name:
-            win_start_h, win_start_m = 3, 0
-            win_end_h, win_end_m = 4, 0
-        else:
-            win_start_h, win_start_m = 10, 0
-            win_end_h, win_end_m = 11, 0
 
         win_mask = (m5_dt_ny.date == today_date) & (
             (m5_dt_ny.hour > win_start_h) | ((m5_dt_ny.hour == win_start_h) & (m5_dt_ny.minute >= win_start_m))
@@ -596,12 +744,29 @@ class FTMOLiveEngine:
         if not setup:
             return None
 
+        # Backtest parity (#7): backtest cancels if the anchor breaks before fill,
+        # and is already in the trade if entry was touched. Either way, no new order.
+        if not setup_still_valid(
+            setup.side,
+            setup.entry_px,
+            setup.anchor_px,
+            bars.bid_l,
+            bars.bid_h,
+            bars.ask_l,
+            bars.ask_h,
+            setup.c3_close_m1 + 1,
+        ):
+            return None
+
         # --- INSTITUTIONAL ICT GUARDS ---
 
         # 1. Dealing Range Equilibrium Guard:
         # Selling is strictly forbidden in Discount (< 50% dealing range).
         # Buying is strictly forbidden in Premium (> 50% dealing range).
-        dealing_mid = (intra_h + intra_l) / 2.0
+        # Live-only guard (kept): uses the intraday range up to now, as before.
+        dealing_mid = (
+            float(np.max(bars.mid_h[idxs_today])) + float(np.min(bars.mid_l[idxs_today]))
+        ) / 2.0
         if setup.side == -1 and setup.entry_px < dealing_mid:
             # Attempted sell below equilibrium in discount! Prohibited.
             return None
@@ -642,6 +807,10 @@ class FTMOLiveEngine:
             "window": window_name,
         }
 
+    def _mark_slot_taken(self, setup: dict) -> None:
+        taken = self.state.setdefault("slots_taken", [])
+        taken.append(f"{setup['symbol']}:{setup['window']}")
+
     def execute_order(self, setup: dict) -> bool:
         """Place pending limit order with exact SL/TP."""
         symbol = setup["symbol"]
@@ -658,6 +827,7 @@ class FTMOLiveEngine:
         if self.dry_run:
             print("  [DRY RUN] Order logged to state. No live order sent to MT5.")
             self.state["trades_today"] += 1
+            self._mark_slot_taken(setup)
             self.save_state()
             return True
 
@@ -699,7 +869,8 @@ class FTMOLiveEngine:
             "sl": sl_px,
             "tp": tp_px,
             "type_time": self.mt5.ORDER_TIME_DAY,
-            "comment": f"C22_{setup['window']}",
+            "magic": BOT_MAGIC,
+            "comment": f"{BOT_COMMENT_PREFIX}{setup['window']}",
         }
 
         res = self.mt5.order_send(request)
@@ -709,6 +880,7 @@ class FTMOLiveEngine:
 
         print(f"  [SUCCESS] Live pending order #{res.order} placed successfully on MT5!")
         self.state["trades_today"] += 1
+        self._mark_slot_taken(setup)
         self.save_state()
         log_audit_event("ORDER_PLACED", {
             "symbol": symbol,
@@ -730,6 +902,7 @@ class FTMOLiveEngine:
         request = {
             "action": self.mt5.TRADE_ACTION_REMOVE,
             "order": int(ticket),
+            "magic": BOT_MAGIC,
         }
         res = self.mt5.order_send(request)
         if res and res.retcode == self.mt5.TRADE_RETCODE_DONE:
@@ -758,6 +931,7 @@ class FTMOLiveEngine:
         order_type = self.mt5.ORDER_TYPE_SELL if p.type == self.mt5.POSITION_TYPE_BUY else self.mt5.ORDER_TYPE_BUY
         price = tick.bid if p.type == self.mt5.POSITION_TYPE_BUY else tick.ask
 
+        info = self.mt5.symbol_info(p.symbol)
         request = {
             "action": self.mt5.TRADE_ACTION_DEAL,
             "position": ticket,
@@ -765,6 +939,10 @@ class FTMOLiveEngine:
             "volume": p.volume,
             "type": order_type,
             "price": price,
+            "deviation": 20,
+            "magic": BOT_MAGIC,
+            "type_filling": market_filling_type(info, self.mt5),
+            "type_time": self.mt5.ORDER_TIME_GTC,
             "comment": f"AutoClose: {reason[:20]}",
         }
         res = self.mt5.order_send(request)
@@ -773,8 +951,9 @@ class FTMOLiveEngine:
             log_audit_event("POSITION_CLOSED", {"ticket": ticket, "symbol": p.symbol, "reason": reason, "close_px": price})
             return True
         else:
-            err = res.comment if res else "Unknown"
+            err = f"retcode={res.retcode} {res.comment}" if res else f"Unknown {self.mt5.last_error()}"
             print(f"  [ERROR] Failed to close position #{ticket}: {err}")
+            log_audit_event("CLOSE_FAILED", {"ticket": ticket, "symbol": p.symbol, "reason": reason, "error": err})
             return False
 
     def check_asset_class_concurrency(self, symbol: str) -> tuple[bool, str]:
@@ -782,8 +961,8 @@ class FTMOLiveEngine:
         if self.dry_run or not self.mt5:
             return True, "OK"
 
-        orders = self.mt5.orders_get() or []
-        positions = self.mt5.positions_get() or []
+        orders = self.bot_orders()
+        positions = self.bot_positions()
 
         total_active = len(orders) + len(positions)
         if total_active >= MAX_CONCURRENT_POSITIONS:
@@ -806,7 +985,7 @@ class FTMOLiveEngine:
         if self.dry_run or not self.mt5:
             return
 
-        positions = self.mt5.positions_get()
+        positions = self.bot_positions()
         if not positions:
             return
 
@@ -844,6 +1023,7 @@ class FTMOLiveEngine:
                         req = {
                             "action": self.mt5.TRADE_ACTION_SLTP,
                             "position": ticket,
+                            "magic": BOT_MAGIC,
                             "symbol": sym,
                             "sl": new_sl,
                             "tp": pos.tp,
@@ -861,6 +1041,7 @@ class FTMOLiveEngine:
                         req = {
                             "action": self.mt5.TRADE_ACTION_SLTP,
                             "position": ticket,
+                            "magic": BOT_MAGIC,
                             "symbol": sym,
                             "sl": new_sl,
                             "tp": pos.tp,
@@ -880,7 +1061,7 @@ class FTMOLiveEngine:
         if self.dry_run or not self.mt5:
             return
 
-        orders = self.mt5.orders_get()
+        orders = self.bot_orders()
         if not orders:
             return
 
@@ -982,17 +1163,11 @@ class FTMOLiveEngine:
             print(f"  [SAFETY STOP] {msg}")
             return
 
-        # Check Active Windows (Grade-A Curated Institutional Portfolio)
+        # Check Active Windows: only the 6 c22 curated slots.
+        # LDN (GBPUSD, EURUSD) and OPEN_DRIVE (US30, USTEC, US500) were removed
+        # 2026-11-27: never in c22 CURATED_SLOTS, and scripts/run_c22_live_slots.py
+        # shows them losing in both DEV 2021-24 (PF 0.85, n=662) and HO 2025-26 (PF 0.87).
         active_slots = []
-        # London Session: 03:00-04:00 NY (13:30-14:30 IST / 1:30 PM - 2:30 PM IST)
-        if is_in_window(now_ny, 3, 0, 4, 0):
-            active_slots.append(("GBPUSD", "LDN"))
-            active_slots.append(("EURUSD", "LDN"))
-        # Cash Open Drive: 09:30-10:30 NY (20:00-21:00 IST / 8:00 PM - 9:00 PM IST)
-        if is_in_window(now_ny, 9, 30, 10, 30):
-            active_slots.append(("USTEC", "OPEN_DRIVE"))
-            active_slots.append(("US30", "OPEN_DRIVE"))
-            active_slots.append(("US500", "OPEN_DRIVE"))
         # NY AM Session: 10:00-11:00 NY (20:30-21:30 IST / 8:30 PM - 9:30 PM IST)
         if is_in_window(now_ny, 10, 0, 11, 0):
             active_slots.append(("XAUUSD", "AM"))
@@ -1005,30 +1180,29 @@ class FTMOLiveEngine:
             active_slots.append(("EURUSD", "PM"))
 
         if not active_slots:
-            if now_ny.hour < 3:
-                print("  No active window right now. Next active window: London Session at 03:00 NY (1:30 PM IST) [GBPUSD, EURUSD]. Idle.")
-            elif now_ny.hour < 4:
-                print("  Active Window: London Session [03:00-04:00 NY]. Next: Cash Open Drive at 09:30 NY (8:00 PM IST).")
-            elif now_ny.hour < 9 or (now_ny.hour == 9 and now_ny.minute < 30):
-                print("  No active window right now. Next active window: Cash Open Drive at 09:30 NY (8:00 PM IST) [USTEC, US30, US500]. Idle.")
-            elif now_ny.hour < 10:
-                print("  Active Window: Cash Open Drive [09:30-10:30 NY]. Next: NY AM at 10:00 NY (8:30 PM IST).")
+            if now_ny.hour < 10:
+                print("  No active window right now. Next active window: NY AM at 10:00 NY (8:30 PM IST) [XAUUSD, EURUSD]. Idle.")
             elif now_ny.hour < 14:
                 print("  No active window right now. Next active window: NY PM at 14:00 NY (12:30 AM IST) [US30, USTEC, US500, EURUSD]. Idle.")
             else:
-                print("  No active window right now. Next active window: London Session at 03:00 NY (1:30 PM IST tomorrow). Idle.")
+                print("  No active window right now. Next active window: NY AM at 10:00 NY (8:30 PM IST tomorrow). Idle.")
             return
 
         for sym, win in active_slots:
             # 1. Single Active Order / Position per Symbol Policy
             if not self.dry_run and self.mt5:
-                orders_sym = self.mt5.orders_get(symbol=sym)
-                pos_sym = self.mt5.positions_get(symbol=sym)
+                orders_sym = self.bot_orders(sym)
+                pos_sym = self.bot_positions(sym)
                 n_orders = len(orders_sym) if orders_sym else 0
                 n_pos = len(pos_sym) if pos_sym else 0
                 if n_orders > 0 or n_pos > 0:
                     print(f"  [{win}] {sym}: Active {n_orders} pending / {n_pos} open position. Standing down (Single Active Order Policy).")
                     continue
+
+            # Backtest parity (#7): one trade per slot per day, like run_slot_c22.
+            if f"{sym}:{win}" in self.state.get("slots_taken", []):
+                print(f"  [{win}] {sym}: Slot already traded today. Standing down (1 trade/slot/day).")
+                continue
 
             # 2. Asset Class Concurrency Gate (Max 2 non-correlated: 1 FX + 1 Index/Commodity)
             ok_conc, msg_conc = self.check_asset_class_concurrency(sym)

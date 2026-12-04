@@ -1,0 +1,31 @@
+id,symbol,window,date_ny,direction,1_htf_narrative,2_liquidity_objective,3_liquidity_raid,4_displacement,5_fvg,6_premium_discount,7_session_timing,8_dol_alignment,verdict(valid/invalid/unsure),notes
+1,XAUUSD,AM,2023-07-19,SELL,N,Y,Y,Y,Y,N,Y,N,invalid,"Daily/H4/H1 are bullish into the window; sell is counter-narrative. Entry is below pre-window EQ, not premium. Sweep, bearish displacement and FVG are visible."
+2,USATECHIDXUSD,PM,2026-09-16,SELL,?,Y,Y,Y,Y,N,Y,Y,unsure,"Daily/H4 context is mixed and H1 rallies into the session high. Sell-side raid and bearish displacement/FVG are visible, but entry appears below pre-window EQ."
+3,EURUSD,AM,2021-10-20,BUY,N,Y,Y,Y,Y,N,Y,N,invalid,Daily remains bearish while H4/H1 have rebounded; buy is not aligned across the supplied HTFs. Entry is above pre-window EQ.
+4,USA30IDXUSD,PM,2026-03-13,BUY,N,Y,Y,?,Y,Y,Y,N,invalid,"Daily, H4 and H1 are bearish. Sweep below local low and discount location are visible, but bullish displacement is modest and countertrend."
+5,XAUUSD,AM,2026-08-12,SELL,N,Y,Y,Y,Y,Y,Y,N,invalid,"Daily/H4/H1 are strongly bullish. The premium sweep and bearish displacement/FVG are visible, but the sell is countertrend."
+6,USATECHIDXUSD,PM,2024-06-06,N,Y,Y,Y,Y,N,Y,N,invalid,"Daily/H4/H1 are bullish. Sell-side reversal pattern is visible, but entry is below the pre-window EQ and opposes the broader move."
+7,USATECHIDXUSD,PM,2023-02-06,?,Y,Y,Y,Y,?,Y,?,unsure,Daily/H4 bullish but H1 is in a sharp pullback. Entry is approximately at EQ rather than clearly in discount; local sweep and bullish displacement/FVG are visible.
+8,USA30IDXUSD,PM,2024-04-16,N,Y,Y,Y,Y,N,Y,N,invalid,Daily/H4 bearish and H1 remains weak after a bounce. Buy is countertrend and entry is marginally above pre-window EQ.
+9,USA500IDXUSD,PM,2021-12-28,N,Y,Y,Y,Y,Y,Y,N,invalid,H4/H1 are strongly bullish and Daily is not clearly bearish. Sell is counter-narrative despite a visible premium sweep and bearish displacement/FVG.
+10,USA30IDXUSD,PM,2026-05-01,N,Y,Y,Y,Y,N,Y,N,invalid,Daily/H4/H1 are bullish. Sell is countertrend and entry is at/below the pre-window EQ.
+11,EURUSD,AM,2021-11-12,N,Y,Y,Y,Y,N,Y,N,invalid,Daily/H4/H1 are bearish. Buy is countertrend and entry is above pre-window EQ despite a clear low sweep and bullish displacement.
+12,XAUUSD,AM,2021-11-09,N,Y,Y,Y,Y,Y,Y,N,invalid,"Daily/H4 are bullish and H1 has been advancing. Sell is countertrend despite a clear high sweep, bearish displacement and premium entry."
+13,EURUSD,PM,2023-09-29,Y,Y,Y,N,?,Y,Y,Y,unsure,"Daily/H4 bearish and H1 turns down from a rally. The high sweep and premium location are visible, but the alleged bearish displacement is weak/small and the FVG is marginal."
+14,EURUSD,AM,2025-06-03,?,Y,Y,Y,Y,Y,Y,?,unsure,"Daily is range-like, H4 bullish, H1 bearish into the low. Sweep, bullish displacement/FVG and discount location are visible, but HTF alignment is mixed."
+15,USATECHIDXUSD,PM,2021-03-30,N,Y,Y,?,Y,Y,Y,N,invalid,Daily/H1 are bearish and H4 is choppy. Buy is counter-narrative; the low raid is visible but bullish displacement is not especially decisive.
+16,EURUSD,AM,2025-10-14,N,Y,Y,Y,Y,Y,Y,N,invalid,"Daily/H4/H1 are bearish. The buy has a clear sweep, bullish displacement/FVG and discount entry, but conflicts with all three HTF panels."
+17,EURUSD,AM,2024-08-12,Y,Y,Y,Y,Y,?,Y,Y,unsure,"Daily/H4 bullish and H1 is volatile but recovers. Sweep and bullish displacement/FVG are visible; entry is near EQ, so discount is not clear enough to confirm."
+18,USA30IDXUSD,PM,2021-03-03,?,Y,Y,Y,Y,N,Y,?,unsure,"Daily bullish but H4/H1 are range-like. Sell-side sweep and bearish displacement/FVG are visible, but entry is below pre-window EQ and broader draw is ambiguous."
+19,EURUSD,AM,2021-12-21,N,Y,Y,Y,Y,N,Y,N,invalid,"Daily is bearish and H1 has rallied, but the buy is counter to the broader Daily narrative. Entry is above pre-window EQ."
+20,USATECHIDXUSD,PM,2022-04-25,N,Y,Y,Y,Y,N,Y,N,invalid,Daily/H4/H1 are bearish. Buy is countertrend and entry is above pre-window EQ despite the local sweep and bullish response.
+21,EURUSD,AM,2024-01-12,?,Y,Y,Y,Y,Y,Y,?,unsure,"Daily bullish, H4 corrective/down, H1 bullish. Premium sweep and bearish displacement/FVG are visible, but broader sell-side draw is not sufficiently aligned."
+22,EURUSD,AM,2026-04-03,N,Y,N,?,Y,Y,Y,N,invalid,"Daily/H4 bearish while H1 has recovered. The major low raid occurs before the 10:00 window; within-window bullish displacement is weak, so the Silver Bullet sequence is incomplete."
+23,EURUSD,PM,2022-10-28,?,Y,Y,?,Y,Y,Y,?,unsure,"Daily/H4 have bullish recovery context while H1 is declining. Discount and a local low raid are visible, but bullish displacement is not decisive and HTF alignment is mixed."
+24,USA30IDXUSD,PM,2026-06-22,N,Y,Y,Y,Y,Y,Y,N,invalid,"Daily/H4/H1 are bullish. Sell has a clear high sweep, bearish displacement/FVG and premium entry, but is strongly countertrend."
+25,XAUUSD,AM,2021-07-15,?,Y,Y,Y,Y,N,Y,?,unsure,"Daily bearish but H4/H1 are bullish into the window. Entry is below pre-window EQ, so the sell is not in premium; HTF picture is conflicted."
+26,EURUSD,AM,2024-02-07,Y,Y,Y,Y,Y,Y,Y,Y,valid,"Daily/H4 bearish; H1 rally reaches local highs and reverses. Clear high sweep, strong bearish displacement, FVG, premium entry and plausible sell-side draw."
+27,USATECHIDXUSD,PM,2021-01-13,N,Y,Y,N,?,Y,Y,N,invalid,Daily/H4 bullish and H1 rebounds sharply. Sell is countertrend; the post-sweep bearish displacement is too small/indecisive and FVG quality is marginal.
+28,EURUSD,PM,2024-11-18,Y,Y,Y,Y,Y,Y,Y,Y,valid,"Daily/H4 bearish. H1 rallies into PDH/local highs, then the session sweep is followed by bearish displacement and FVG from premium; sell-side draw is plausible."
+29,USA30IDXUSD,PM,2022-03-14,N,Y,Y,Y,Y,Y,Y,N,invalid,"Daily/H4/H1 are bearish. Buy is countertrend despite a visible low sweep, bullish displacement/FVG and discount entry."
+30,EURUSD,PM,2024-09-20,N,Y,Y,Y,Y,Y,Y,N,invalid,"Daily/H4/H1 are bullish. Sell is countertrend despite a visible high sweep, bearish displacement/FVG and premium entry."

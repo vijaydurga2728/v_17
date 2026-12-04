@@ -1,5 +1,6 @@
 {
-  "date": "2026-11-27",
+  "date": "2026-12-03",
   "trades_today": 0,
-  "daily_pnl": 0.0
+  "daily_pnl": 0.0,
+  "slots_taken": []
 }

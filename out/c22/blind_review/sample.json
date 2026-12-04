@@ -1,0 +1,212 @@
+[
+ {
+  "id": 1,
+  "symbol": "XAUUSD",
+  "window": "AM",
+  "day": "2023-07-19",
+  "dir": "SELL"
+ },
+ {
+  "id": 2,
+  "symbol": "USATECHIDXUSD",
+  "window": "PM",
+  "day": "2026-09-16",
+  "dir": "SELL"
+ },
+ {
+  "id": 3,
+  "symbol": "EURUSD",
+  "window": "AM",
+  "day": "2021-10-20",
+  "dir": "BUY"
+ },
+ {
+  "id": 4,
+  "symbol": "USA30IDXUSD",
+  "window": "PM",
+  "day": "2026-03-13",
+  "dir": "BUY"
+ },
+ {
+  "id": 5,
+  "symbol": "XAUUSD",
+  "window": "AM",
+  "day": "2026-08-12",
+  "dir": "SELL"
+ },
+ {
+  "id": 6,
+  "symbol": "USATECHIDXUSD",
+  "window": "PM",
+  "day": "2024-06-06",
+  "dir": "SELL"
+ },
+ {
+  "id": 7,
+  "symbol": "USATECHIDXUSD",
+  "window": "PM",
+  "day": "2023-02-06",
+  "dir": "BUY"
+ },
+ {
+  "id": 8,
+  "symbol": "USA30IDXUSD",
+  "window": "PM",
+  "day": "2024-04-16",
+  "dir": "BUY"
+ },
+ {
+  "id": 9,
+  "symbol": "USA500IDXUSD",
+  "window": "PM",
+  "day": "2021-12-28",
+  "dir": "SELL"
+ },
+ {
+  "id": 10,
+  "symbol": "USA30IDXUSD",
+  "window": "PM",
+  "day": "2026-05-01",
+  "dir": "SELL"
+ },
+ {
+  "id": 11,
+  "symbol": "EURUSD",
+  "window": "AM",
+  "day": "2021-11-12",
+  "dir": "BUY"
+ },
+ {
+  "id": 12,
+  "symbol": "XAUUSD",
+  "window": "AM",
+  "day": "2021-11-09",
+  "dir": "SELL"
+ },
+ {
+  "id": 13,
+  "symbol": "EURUSD",
+  "window": "PM",
+  "day": "2023-09-29",
+  "dir": "SELL"
+ },
+ {
+  "id": 14,
+  "symbol": "EURUSD",
+  "window": "AM",
+  "day": "2025-06-03",
+  "dir": "BUY"
+ },
+ {
+  "id": 15,
+  "symbol": "USATECHIDXUSD",
+  "window": "PM",
+  "day": "2021-03-30",
+  "dir": "BUY"
+ },
+ {
+  "id": 16,
+  "symbol": "EURUSD",
+  "window": "AM",
+  "day": "2025-10-14",
+  "dir": "BUY"
+ },
+ {
+  "id": 17,
+  "symbol": "EURUSD",
+  "window": "AM",
+  "day": "2024-08-12",
+  "dir": "BUY"
+ },
+ {
+  "id": 18,
+  "symbol": "USA30IDXUSD",
+  "window": "PM",
+  "day": "2021-03-03",
+  "dir": "SELL"
+ },
+ {
+  "id": 19,
+  "symbol": "EURUSD",
+  "window": "AM",
+  "day": "2021-12-21",
+  "dir": "BUY"
+ },
+ {
+  "id": 20,
+  "symbol": "USATECHIDXUSD",
+  "window": "PM",
+  "day": "2022-04-25",
+  "dir": "BUY"
+ },
+ {
+  "id": 21,
+  "symbol": "EURUSD",
+  "window": "AM",
+  "day": "2024-01-12",
+  "dir": "SELL"
+ },
+ {
+  "id": 22,
+  "symbol": "EURUSD",
+  "window": "AM",
+  "day": "2026-04-03",
+  "dir": "BUY"
+ },
+ {
+  "id": 23,
+  "symbol": "EURUSD",
+  "window": "PM",
+  "day": "2022-10-28",
+  "dir": "BUY"
+ },
+ {
+  "id": 24,
+  "symbol": "USA30IDXUSD",
+  "window": "PM",
+  "day": "2026-06-22",
+  "dir": "SELL"
+ },
+ {
+  "id": 25,
+  "symbol": "XAUUSD",
+  "window": "AM",
+  "day": "2021-07-15",
+  "dir": "SELL"
+ },
+ {
+  "id": 26,
+  "symbol": "EURUSD",
+  "window": "AM",
+  "day": "2024-02-07",
+  "dir": "SELL"
+ },
+ {
+  "id": 27,
+  "symbol": "USATECHIDXUSD",
+  "window": "PM",
+  "day": "2021-01-13",
+  "dir": "SELL"
+ },
+ {
+  "id": 28,
+  "symbol": "EURUSD",
+  "window": "PM",
+  "day": "2024-11-18",
+  "dir": "SELL"
+ },
+ {
+  "id": 29,
+  "symbol": "USA30IDXUSD",
+  "window": "PM",
+  "day": "2022-03-14",
+  "dir": "BUY"
+ },
+ {
+  "id": 30,
+  "symbol": "EURUSD",
+  "window": "PM",
+  "day": "2024-09-20",
+  "dir": "SELL"
+ }
+]

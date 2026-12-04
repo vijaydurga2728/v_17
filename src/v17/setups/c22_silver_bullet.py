@@ -34,6 +34,15 @@ WINDOWS: Final[dict[str, tuple[tuple[int, int], tuple[int, int]]]] = {
     "LDN": ((3, 0), (4, 0)),
     "AM": ((10, 0), (11, 0)),
     "PM": ((14, 0), (15, 0)),
+    "OPEN_DRIVE": ((9, 30), (10, 30)),  # live-runner slot; reference range ends at window start
+}
+
+# End (hour, min) of the pre-window reference ("Asian") range per window.
+ASIA_END: Final[dict[str, tuple[int, int]]] = {
+    "LDN": (2, 0),
+    "AM": (9, 30),
+    "PM": (13, 30),
+    "OPEN_DRIVE": (9, 30),
 }
 
 # Session end times (hour, min) for order expiration & hard trade exit
@@ -41,6 +50,7 @@ SESSION_ENDS: Final[dict[str, tuple[int, int]]] = {
     "LDN": (8, 0),    # London active session cutoff (08:00 NY = 13:00 London)
     "AM": (16, 30),   # NY AM active cutoff (16:30 NY cash close)
     "PM": (16, 30),   # NY PM cash close cutoff (16:30 NY)
+    "OPEN_DRIVE": (16, 30),
 }
 
 CURATED_SLOTS: Final[list[tuple[str, str]]] = [
@@ -250,7 +260,7 @@ def compute_day_context(b: Bars, day_date: dt.date, window: str, daily_df: pd.Da
     adr_exhausted = intra_range >= ADR_MAX_PCT * adr10
     
     # Session reference range (00:00 to 02:00 NY for London; 00:00 to 09:30 NY for AM; 00:00 to 13:30 NY for PM)
-    asia_end_h, asia_end_m = (2, 0) if window == "LDN" else ((9, 30) if window == "AM" else (13, 30))
+    asia_end_h, asia_end_m = ASIA_END[window]
     asia_end_ns = day_start_ns + (asia_end_h * 3600 + asia_end_m * 60) * 1_000_000_000
     i_asia_end = np.searchsorted(b.ts, asia_end_ns)
     

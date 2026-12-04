@@ -1,1 +1,2 @@
 {"symbol": "US500", "event": "entry", "signal_date": "2026-11-16", "signal_ts": 1794787200, "signal_close": 7417.2, "signal_rsi": 9.798121232780801, "entry_date": "2026-11-17", "entry_ts": 1794873600, "entry_price": 7423.8, "r_dist": 74.172}
+{"symbol": "US500", "event": "exit", "exit_date": "2026-11-23", "exit_ts": 1795392000, "exit_price": 7255.5, "exit_reason": "SMA_EXIT", "entry_date": "2026-11-17", "entry_price": 7423.8, "bars_held": 5, "r_dist": 74.172, "pnl_r": -2.269050315482934}
