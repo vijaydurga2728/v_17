@@ -1,0 +1,15 @@
+targets C1: 21896 cells, 0 differ -> MATCH
+targets C2: 21896 cells, 0 differ -> MATCH
+targets C3: 9384 cells, 0 differ -> MATCH
+targets C4: 12512 cells, 0 differ -> MATCH
+targets X1: 37536 cells, 0 differ -> MATCH
+targets X2: 9384 cells, 0 differ -> MATCH
+handcheck C1: 12/12 trades MATCH (of 36 engine trades)
+handcheck C2: 12/12 trades MATCH (of 209 engine trades)
+handcheck C3: 12/12 trades MATCH (of 216 engine trades)
+handcheck C4: 12/12 trades MATCH (of 26 engine trades)
+handcheck X1: 12/12 trades MATCH (of 129 engine trades)
+handcheck X2: 12/12 trades MATCH (of 144 engine trades)
+cap: max(open risk - 3%) = +3.47e-18; scaled entry days 130, of which not filled to 3% exactly: 0
+accounting: final equity - (10k + sum pnl) = -1.78e-10; worst<=equity<=best all days: True
+OVERALL: MATCH

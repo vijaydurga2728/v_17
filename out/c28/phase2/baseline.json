@@ -1,0 +1,482 @@
+{
+ "headline/0.25/DEV-A": {
+  "zero_mean": {
+   "p_breach_wc": 0.697,
+   "p_pass1": 0.1998,
+   "p_pass_both": 0.0786,
+   "median_days_to_pass": 248.0,
+   "p_payout_3m": 0.0484,
+   "e_payout": 20.215530500442405,
+   "ev": -140.12846949955758,
+   "ev_lo90": -143.40073958354733,
+   "ev_hi90": -136.93416494855455,
+   "breakeven_fee": 21.432920377907553,
+   "p_breach_close": 0.4138,
+   "p_pass_both_close": 0.132
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.605,
+   "p_pass1": 0.2396,
+   "p_pass_both": 0.0968,
+   "median_days_to_pass": 250.0,
+   "p_payout_3m": 0.0606,
+   "e_payout": 28.882730237249337,
+   "ev": -128.80926976275066,
+   "ev_lo90": -132.6445202355864,
+   "ev_hi90": -124.6154465864389,
+   "breakeven_fee": 31.13705286465,
+   "p_breach_close": 0.4068,
+   "p_pass_both_close": 0.1274
+  }
+ },
+ "headline/0.25/DEV-B": {
+  "zero_mean": {
+   "p_breach_wc": 0.2674,
+   "p_pass1": 0.156,
+   "p_pass_both": 0.0718,
+   "median_days_to_pass": 288.0,
+   "p_payout_3m": 0.049,
+   "e_payout": 17.674965705357266,
+   "ev": -142.73703429464274,
+   "ev_lo90": -145.42687114431624,
+   "ev_hi90": -139.7235622666822,
+   "breakeven_fee": 18.731417661463826,
+   "p_breach_close": 0.2056,
+   "p_pass_both_close": 0.072
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.3114,
+   "p_pass1": 0.2102,
+   "p_pass_both": 0.103,
+   "median_days_to_pass": 264.0,
+   "p_payout_3m": 0.0626,
+   "e_payout": 26.373008802088712,
+   "ev": -129.95899119791127,
+   "ev_lo90": -133.62671211158838,
+   "ev_hi90": -126.2883629070929,
+   "breakeven_fee": 28.678782951379635,
+   "p_breach_close": 0.2472,
+   "p_pass_both_close": 0.1038
+  }
+ },
+ "headline/0.5/DEV-A": {
+  "zero_mean": {
+   "p_breach_wc": 0.7406,
+   "p_pass1": 0.2072,
+   "p_pass_both": 0.0856,
+   "median_days_to_pass": 244.5,
+   "p_payout_3m": 0.0498,
+   "e_payout": 21.872474416115477,
+   "ev": -138.26752558388452,
+   "ev_lo90": -141.68887749798515,
+   "ev_hi90": -134.82043851151664,
+   "breakeven_fee": 23.21918727825422,
+   "p_breach_close": 0.4364,
+   "p_pass_both_close": 0.146
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.6502,
+   "p_pass1": 0.2422,
+   "p_pass_both": 0.0984,
+   "median_days_to_pass": 242.0,
+   "p_payout_3m": 0.0604,
+   "e_payout": 29.097044616982444,
+   "ev": -128.62895538301757,
+   "ev_lo90": -132.48464248754686,
+   "ev_hi90": -124.43867425899413,
+   "breakeven_fee": 31.361332848655362,
+   "p_breach_close": 0.4216,
+   "p_pass_both_close": 0.1338
+  }
+ },
+ "headline/0.5/DEV-B": {
+  "zero_mean": {
+   "p_breach_wc": 0.2938,
+   "p_pass1": 0.1692,
+   "p_pass_both": 0.0772,
+   "median_days_to_pass": 289.5,
+   "p_payout_3m": 0.0512,
+   "e_payout": 20.60422988048534,
+   "ev": -138.99177011951465,
+   "ev_lo90": -142.03247243764116,
+   "ev_hi90": -135.80835199185267,
+   "breakeven_fee": 21.947411461957117,
+   "p_breach_close": 0.221,
+   "p_pass_both_close": 0.0776
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.3448,
+   "p_pass1": 0.2268,
+   "p_pass_both": 0.1094,
+   "median_days_to_pass": 263.0,
+   "p_payout_3m": 0.0664,
+   "e_payout": 29.215544077631378,
+   "ev": -126.33445592236863,
+   "ev_lo90": -130.4149797554372,
+   "ev_hi90": -122.36409617794041,
+   "breakeven_fee": 31.92955636899604,
+   "p_breach_close": 0.268,
+   "p_pass_both_close": 0.111
+  }
+ },
+ "headline/0.75/DEV-A": {
+  "zero_mean": {
+   "p_breach_wc": 0.7406,
+   "p_pass1": 0.2072,
+   "p_pass_both": 0.0856,
+   "median_days_to_pass": 244.5,
+   "p_payout_3m": 0.0498,
+   "e_payout": 21.8724744161155,
+   "ev": -138.2675255838845,
+   "ev_lo90": -141.6888774979851,
+   "ev_hi90": -134.8204385115166,
+   "breakeven_fee": 23.21918727825425,
+   "p_breach_close": 0.4364,
+   "p_pass_both_close": 0.146
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.6502,
+   "p_pass1": 0.2422,
+   "p_pass_both": 0.0984,
+   "median_days_to_pass": 242.0,
+   "p_payout_3m": 0.0604,
+   "e_payout": 29.097044616982412,
+   "ev": -128.6289553830176,
+   "ev_lo90": -132.48464248754686,
+   "ev_hi90": -124.43867425899415,
+   "breakeven_fee": 31.361332848655326,
+   "p_breach_close": 0.4216,
+   "p_pass_both_close": 0.1338
+  }
+ },
+ "headline/0.75/DEV-B": {
+  "zero_mean": {
+   "p_breach_wc": 0.2938,
+   "p_pass1": 0.1692,
+   "p_pass_both": 0.0772,
+   "median_days_to_pass": 289.5,
+   "p_payout_3m": 0.0512,
+   "e_payout": 20.604229880485207,
+   "ev": -138.9917701195148,
+   "ev_lo90": -142.03247243764127,
+   "ev_hi90": -135.80835199185282,
+   "breakeven_fee": 21.947411461956975,
+   "p_breach_close": 0.221,
+   "p_pass_both_close": 0.0776
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.3448,
+   "p_pass1": 0.2268,
+   "p_pass_both": 0.1094,
+   "median_days_to_pass": 263.0,
+   "p_payout_3m": 0.0664,
+   "e_payout": 29.215544077631414,
+   "ev": -126.33445592236858,
+   "ev_lo90": -130.41497975543714,
+   "ev_hi90": -122.36409617794037,
+   "breakeven_fee": 31.929556368996078,
+   "p_breach_close": 0.268,
+   "p_pass_both_close": 0.111
+  }
+ },
+ "headline/1.0/DEV-A": {
+  "zero_mean": {
+   "p_breach_wc": 0.7406,
+   "p_pass1": 0.2072,
+   "p_pass_both": 0.0856,
+   "median_days_to_pass": 244.5,
+   "p_payout_3m": 0.0498,
+   "e_payout": 21.872474416115477,
+   "ev": -138.26752558388452,
+   "ev_lo90": -141.68887749798515,
+   "ev_hi90": -134.82043851151664,
+   "breakeven_fee": 23.21918727825422,
+   "p_breach_close": 0.4364,
+   "p_pass_both_close": 0.146
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.6502,
+   "p_pass1": 0.2422,
+   "p_pass_both": 0.0984,
+   "median_days_to_pass": 242.0,
+   "p_payout_3m": 0.0604,
+   "e_payout": 29.097044616982444,
+   "ev": -128.62895538301757,
+   "ev_lo90": -132.48464248754686,
+   "ev_hi90": -124.43867425899413,
+   "breakeven_fee": 31.361332848655362,
+   "p_breach_close": 0.4216,
+   "p_pass_both_close": 0.1338
+  }
+ },
+ "headline/1.0/DEV-B": {
+  "zero_mean": {
+   "p_breach_wc": 0.2938,
+   "p_pass1": 0.1692,
+   "p_pass_both": 0.0772,
+   "median_days_to_pass": 289.5,
+   "p_payout_3m": 0.0512,
+   "e_payout": 20.60422988048534,
+   "ev": -138.99177011951465,
+   "ev_lo90": -142.03247243764116,
+   "ev_hi90": -135.80835199185267,
+   "breakeven_fee": 21.947411461957117,
+   "p_breach_close": 0.221,
+   "p_pass_both_close": 0.0776
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.3448,
+   "p_pass1": 0.2268,
+   "p_pass_both": 0.1094,
+   "median_days_to_pass": 263.0,
+   "p_payout_3m": 0.0664,
+   "e_payout": 29.215544077631378,
+   "ev": -126.33445592236863,
+   "ev_lo90": -130.4149797554372,
+   "ev_hi90": -122.36409617794041,
+   "breakeven_fee": 31.92955636899604,
+   "p_breach_close": 0.268,
+   "p_pass_both_close": 0.111
+  }
+ },
+ "full/0.25/DEV-A": {
+  "zero_mean": {
+   "p_breach_wc": 0.7098,
+   "p_pass1": 0.2026,
+   "p_pass_both": 0.0866,
+   "median_days_to_pass": 225.0,
+   "p_payout_3m": 0.0614,
+   "e_payout": 23.05953046081153,
+   "ev": -135.41446953918847,
+   "ev_lo90": -138.91804473356896,
+   "ev_hi90": -131.94694436838964,
+   "breakeven_fee": 24.73667717315118,
+   "p_breach_close": 0.5078,
+   "p_pass_both_close": 0.1218
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.6534,
+   "p_pass1": 0.2416,
+   "p_pass_both": 0.113,
+   "median_days_to_pass": 196.0,
+   "p_payout_3m": 0.0756,
+   "e_payout": 33.34932737258124,
+   "ev": -122.26867262741877,
+   "ev_lo90": -126.4737707855557,
+   "ev_hi90": -117.78151742655702,
+   "breakeven_fee": 36.43142601330702,
+   "p_breach_close": 0.4606,
+   "p_pass_both_close": 0.144
+  }
+ },
+ "full/0.25/DEV-B": {
+  "zero_mean": {
+   "p_breach_wc": 0.5422,
+   "p_pass1": 0.1762,
+   "p_pass_both": 0.0842,
+   "median_days_to_pass": 257.0,
+   "p_payout_3m": 0.0666,
+   "e_payout": 23.828880181856857,
+   "ev": -134.37311981814315,
+   "ev_lo90": -137.7197795677219,
+   "ev_hi90": -131.04680828749122,
+   "breakeven_fee": 25.605931852414418,
+   "p_breach_close": 0.2884,
+   "p_pass_both_close": 0.1028
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.5156,
+   "p_pass1": 0.26,
+   "p_pass_both": 0.1428,
+   "median_days_to_pass": 208.0,
+   "p_payout_3m": 0.1014,
+   "e_payout": 45.7149201802569,
+   "ev": -104.9390798197431,
+   "ev_lo90": -110.04669413627362,
+   "ev_hi90": -99.94590705982401,
+   "breakeven_fee": 51.58533082854536,
+   "p_breach_close": 0.3488,
+   "p_pass_both_close": 0.1604
+  }
+ },
+ "full/0.5/DEV-A": {
+  "zero_mean": {
+   "p_breach_wc": 0.7658,
+   "p_pass1": 0.2072,
+   "p_pass_both": 0.0872,
+   "median_days_to_pass": 208.0,
+   "p_payout_3m": 0.0618,
+   "e_payout": 24.666886508209856,
+   "ev": -134.01111349179013,
+   "ev_lo90": -137.6034565808503,
+   "ev_hi90": -130.41370140874074,
+   "breakeven_fee": 26.42691933598656,
+   "p_breach_close": 0.5308,
+   "p_pass_both_close": 0.1324
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.7052,
+   "p_pass1": 0.2462,
+   "p_pass_both": 0.1094,
+   "median_days_to_pass": 191.0,
+   "p_payout_3m": 0.0758,
+   "e_payout": 32.78404449730695,
+   "ev": -123.30995550269304,
+   "ev_lo90": -127.54262267968844,
+   "ev_hi90": -118.98575630100343,
+   "breakeven_fee": 35.70468797354275,
+   "p_breach_close": 0.4844,
+   "p_pass_both_close": 0.1474
+  }
+ },
+ "full/0.5/DEV-B": {
+  "zero_mean": {
+   "p_breach_wc": 0.5536,
+   "p_pass1": 0.1816,
+   "p_pass_both": 0.0866,
+   "median_days_to_pass": 252.0,
+   "p_payout_3m": 0.065,
+   "e_payout": 25.119005485143436,
+   "ev": -133.04899451485656,
+   "ev_lo90": -136.43486809202355,
+   "ev_hi90": -129.53905319908372,
+   "breakeven_fee": 26.998071243705326,
+   "p_breach_close": 0.304,
+   "p_pass_both_close": 0.1064
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.5306,
+   "p_pass1": 0.2676,
+   "p_pass_both": 0.1454,
+   "median_days_to_pass": 207.0,
+   "p_payout_3m": 0.1042,
+   "e_payout": 48.93844007672024,
+   "ev": -101.40955992327976,
+   "ev_lo90": -106.80298044248528,
+   "ev_hi90": -96.30081569943012,
+   "breakeven_fee": 55.33518778462262,
+   "p_breach_close": 0.3668,
+   "p_pass_both_close": 0.1666
+  }
+ },
+ "full/0.75/DEV-A": {
+  "zero_mean": {
+   "p_breach_wc": 0.7658,
+   "p_pass1": 0.2084,
+   "p_pass_both": 0.0872,
+   "median_days_to_pass": 208.5,
+   "p_payout_3m": 0.061,
+   "e_payout": 24.466064597107824,
+   "ev": -134.34793540289218,
+   "ev_lo90": -137.88874171989113,
+   "ev_hi90": -130.80387806816663,
+   "breakeven_fee": 26.189321983630723,
+   "p_breach_close": 0.519,
+   "p_pass_both_close": 0.1324
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.7058,
+   "p_pass1": 0.2464,
+   "p_pass_both": 0.1098,
+   "median_days_to_pass": 191.0,
+   "p_payout_3m": 0.0722,
+   "e_payout": 32.80335393994766,
+   "ev": -123.66464606005233,
+   "ev_lo90": -127.93433598615576,
+   "ev_hi90": -119.1315004437699,
+   "breakeven_fee": 35.640323707027015,
+   "p_breach_close": 0.4848,
+   "p_pass_both_close": 0.1498
+  }
+ },
+ "full/0.75/DEV-B": {
+  "zero_mean": {
+   "p_breach_wc": 0.5568,
+   "p_pass1": 0.1838,
+   "p_pass_both": 0.0882,
+   "median_days_to_pass": 254.0,
+   "p_payout_3m": 0.0672,
+   "e_payout": 25.60061405248863,
+   "ev": -132.12538594751138,
+   "ev_lo90": -135.40818958506162,
+   "ev_hi90": -128.50471779056383,
+   "breakeven_fee": 27.59281531848311,
+   "p_breach_close": 0.307,
+   "p_pass_both_close": 0.1078
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.5328,
+   "p_pass1": 0.2684,
+   "p_pass_both": 0.1458,
+   "median_days_to_pass": 208.0,
+   "p_payout_3m": 0.1024,
+   "e_payout": 48.151856106131184,
+   "ev": -102.53614389386881,
+   "ev_lo90": -107.8675423058898,
+   "ev_hi90": -97.4106722399681,
+   "breakeven_fee": 54.322942357999985,
+   "p_breach_close": 0.37,
+   "p_pass_both_close": 0.1684
+  }
+ },
+ "full/1.0/DEV-A": {
+  "zero_mean": {
+   "p_breach_wc": 0.7672,
+   "p_pass1": 0.2094,
+   "p_pass_both": 0.0866,
+   "median_days_to_pass": 207.0,
+   "p_payout_3m": 0.0608,
+   "e_payout": 24.637669002710975,
+   "ev": -134.21033099728902,
+   "ev_lo90": -137.85660769717603,
+   "ev_hi90": -130.59190340377955,
+   "breakeven_fee": 26.36736836762733,
+   "p_breach_close": 0.5202,
+   "p_pass_both_close": 0.1328
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.707,
+   "p_pass1": 0.2472,
+   "p_pass_both": 0.1094,
+   "median_days_to_pass": 193.0,
+   "p_payout_3m": 0.0736,
+   "e_payout": 32.9187844071468,
+   "ev": -123.3452155928532,
+   "ev_lo90": -127.6496157507187,
+   "ev_hi90": -118.70264116404914,
+   "breakeven_fee": 35.81242864136945,
+   "p_breach_close": 0.4854,
+   "p_pass_both_close": 0.1494
+  }
+ },
+ "full/1.0/DEV-B": {
+  "zero_mean": {
+   "p_breach_wc": 0.5566,
+   "p_pass1": 0.184,
+   "p_pass_both": 0.0884,
+   "median_days_to_pass": 254.0,
+   "p_payout_3m": 0.0674,
+   "e_payout": 25.688251878524945,
+   "ev": -132.00374812147507,
+   "ev_lo90": -135.298932947577,
+   "ev_hi90": -128.3866061236799,
+   "breakeven_fee": 27.693242646102785,
+   "p_breach_close": 0.3074,
+   "p_pass_both_close": 0.1078
+  },
+  "sign_flip": {
+   "p_breach_wc": 0.5328,
+   "p_pass1": 0.2684,
+   "p_pass_both": 0.1458,
+   "median_days_to_pass": 208.0,
+   "p_payout_3m": 0.1024,
+   "e_payout": 48.14933670225497,
+   "ev": -102.53866329774503,
+   "ev_lo90": -107.87288993777558,
+   "ev_hi90": -97.41325266139944,
+   "breakeven_fee": 54.3201000702335,
+   "p_breach_close": 0.37,
+   "p_pass_both_close": 0.1684
+  }
+ }
+}

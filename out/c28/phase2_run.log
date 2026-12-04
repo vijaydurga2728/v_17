@@ -1,0 +1,10 @@
+ran headline r=0.25
+ran headline r=0.5
+ran headline r=0.75
+ran headline r=1.0
+ran full r=0.25
+ran full r=0.5
+ran full r=0.75
+ran full r=1.0
+baselines written
+{"chosen_r": {"headline": null, "full": null}, "verdict_dev": "FAIL"}
