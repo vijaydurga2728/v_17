@@ -103,3 +103,35 @@ are checked by hand against raw bars.
 - Swap and commission values are guesses, not FTMO's published numbers.
 - Three pairs give few trades; a pass on about 100-200 trades is weak evidence.
 - P2 includes the June 2016 Brexit vote and P1/P2 include March 2020; these stay in the sample.
+
+## 10. Implementation conventions (added after the approval commit, before any run)
+
+These settle edge cases the rules above leave open. None changes a rule or a gate.
+
+- Data: one row per `day` present in both legs. mid = (bid close + ask close) / 2.
+- Periods: trading periods are [Jan 1, Jul 1) and [Jul 1, Jan 1 next year), from 2016-01-01 to the last common
+  day. The formation period is the 12 calendar months before the trading start, [start - 12 months, start).
+- A trading period is skipped for a pair if its formation has fewer than 200 rows (counted and reported).
+- Formation: normalise mid by the first formation row; d = nA - nB; sigma = sample standard deviation (ddof = 1).
+- Trading: normalise mid by the first trading row; d = nA - nB. Rows indexed 0..n-1.
+- Entry signal at row i when flat and |d_i| >= 2 sigma and i + 1 <= n - 2 (no entry fills on the last row).
+  s = sign(d_i). s = +1: short A, long B. s = -1: long A, short B. Fill at row i + 1.
+- Exit signal at row k >= fill row when d_k x s <= 0. Fill at row k + 1 (reason `converge`). If k = n - 1, or no
+  signal comes, close at row n - 1 (reason `period`).
+- After an exit fill at row j, the next entry signal may be on row j itself (fill j + 1).
+- Prices with spread multiple m: half = (ask - bid) / 2; bid' = mid - m x half; ask' = mid + m x half.
+- Leg returns: long = bid'_exit / ask'_entry - 1; short = 1 - ask'_exit / bid'_entry.
+- nights = calendar days from entry day to exit day.
+- R = (long + short - 2 x commission - 2 x swap x nights) / (2 x sigma). Commission and swap in fractions
+  (1 bp = 0.0001). Commission is 0 for P3.
+- Base: m = 1, FX commission 0.6 bp, swap 1.0 bp. Stress: m = 2, FX commission 1.2 bp, swap 3.0 bp.
+- A trade's year is its exit year. G1, G2, G3, G4, G7 use every trade to the end of data; G6 uses 2016-2025.
+- Daily mark-to-market for open trade at row t (entry row e < t <= exit row): value_t = (bid'_t / ask'_e - 1 for
+  the long leg) + (1 - ask'_t / bid'_e for the short leg) - 2 x commission - 2 x swap x nights to t, divided by
+  2 sigma; value at the entry row uses the entry row's prices. Daily R = change in value (entry row: value_e).
+  The last row's value equals the trade R. Pairs are summed by date over the union of their trading days from
+  2016-01-01; a day with no open trade is 0R.
+- G4 drawdown = largest fall of the running sum of daily R from its peak (starting at 0).
+- G3: each trade also costed in the reverse direction. Null mean = mean of one random choice per trade.
+- G7: path step = daily R x 0.0025. Fail if a step <= -0.05 or equity <= -0.10. Phase 1 target +0.10, then
+  equity resets to 0 and target +0.05. 5-day blocks drawn uniformly from the daily series. Seed 20261208.
