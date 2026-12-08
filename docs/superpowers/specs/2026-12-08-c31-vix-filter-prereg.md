@@ -90,3 +90,23 @@ Unit tests first. A second, independently written implementation must match the 
 - The signal is one day stale on purpose (no same-day VIX), which can cost part of the effect.
 - Financing is a fixed guess; in 2016-2021 real rates were lower, in 2023-2025 higher.
 - About 11 years and few stress episodes: a pass is still thin evidence.
+
+## 8. Implementation conventions (added after the approval commit, before any run)
+
+These settle edge cases the rules above leave open. None changes a rule or a gate.
+
+- Test days: US500 bar days, sorted, from the first day whose aligned ratio is not missing to the last bar.
+  Rows 0..n-1. mid_t = (bid close + ask close) / 2.
+- Positions: p_t in {0, 1} for the interval close t to close t+1, t = 0..n-2. Filtered p_t = 1 if
+  ratio_t < 1.00. Unfiltered p_t = 1. p_{-1} = 0 for both.
+- Daily return r_t (dated day t+1) = p_t x (mid_{t+1} / mid_t - 1 - financing x nights_t / 365)
+  - entry cost if p_t = 1 and p_{t-1} = 0, - exit cost if p_t = 0 and p_{t-1} = 1.
+  Entry cost = m x (ask_t - bid_t) / 2 / mid_t, exit cost the same, m = 1 base, 2 stress.
+  No liquidation cost after the last row, for either series.
+- Flat episode: a maximal run of p_t = 0 in the filtered series.
+- Sharpe: mean(r) / std(r, ddof = 1) x sqrt(252), over all n-1 values.
+- G1: for k = 1..n-2, p' = np.roll(p, k); recompute r with base costs (switch costs from p', p'_{-1} = 0).
+  p = (1 + count of Sharpe(p') >= Sharpe(p)) / (n - 1).
+- Year of r_t = year of day t+1. G4 counts years 2015-2025 with sum of r_t >= 0.
+- Drawdown and G5 use r_t x L as the daily step.
+- Report-only US100 and US30 use the same VIX ratio and the same costs.
