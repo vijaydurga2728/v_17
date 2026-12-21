@@ -188,3 +188,72 @@ Each has a proposed answer. Reply "approve all", or change any by number.
   number of independent bets. G5 uses the daily portfolio series to account for this.
 - Up to 7 trades can be open at once (3.5% risk), which matters for FTMO's daily loss limit. The largest
   number open at once is reported.
+
+## 11. Implementation conventions (committed before any run)
+
+These fix details the sections above leave to the implementer. They change no rule.
+
+Data and days
+- Prices: M1 mid. `data/bars_m1_paired/` mid = (bid + ask) / 2 per field. `data/parquet/<sym>/1m/`
+  already holds mid (checked 2026-12-21: USDJPY parquet close = paired (bid_c + ask_c) / 2 exactly).
+- Filler bar: open = high = low = close and volume 0 (paired: bid_volume + ask_volume = 0). Dropped.
+- NY day of a bar = calendar date of (bar open time in America/New_York + 7 hours). This puts Sunday
+  17:00 NY into Monday, so there are no Sunday stubs. DST comes from the tz database.
+- A day exists only if it has at least one non-filler bar. "Previous day" = previous existing day.
+- Index symbols: first trade day 2018-04-16 (its pivot uses 2018-04-13). FX: first trade day is the
+  second existing day in the data.
+- Dev run uses bars up to the end of NY day 2023-12-29 only. Holdout bars are not loaded in the dev run.
+  A trade still open at the last dev bar closes at that bar's close, exit reason `period_end`.
+
+Prices, costs and levels
+- Symbols use `PIP_SCALE` and `COST_MODEL` from `src/v17/backtest/cost.py`. Pip = 1 / PIP_SCALE.
+  hs = half spread = spread_pips x pip / 2; sl = slippage_pips_per_side x pip.
+- Every trigger compares a level with M1 mid prices. Every fill is adverse: buy = price + hs + sl,
+  sell = price - hs - sl.
+- Entry E: long = open + hs + sl; short = open - hs - sl, at the first bar of the day.
+- Stop X: long = S of entry day, short = R of entry day. D = side x (E - X) (must be > 0).
+- Targets T_k = E + side x k x D, k = 1.5, 1.75, 2.0. Fractions 0.50, 0.25, 0.25.
+- Paper exit level Q: long = R, short = S of the current day.
+- Long entry only if C < open < R; short only if S < open < C.
+
+Order of events
+- At the first bar of each day, for an open trade, in this order:
+  1. open beyond the stop (long: open <= stop): close all at open, reason `stop`;
+  2. day signal dir = sign(open - C). dir = -side: close all at open, reason `reverse`;
+  3. dir = side: Q becomes today's level; if open is at or beyond Q, close all at open, reason `paper`;
+  4. dir = 0: keep the trade and keep yesterday's Q.
+- Then, if no trade is open, open a new one if the entry condition holds.
+- Within any bar (including the first bar, after the steps above):
+  - stop touched (long: low <= stop): close the rest at min(stop, open) for long, max(stop, open) for short,
+    minus or plus costs. Reason `stop`, or `breakeven` if the stop is at E. The stop wins over everything
+    else in that bar;
+  - otherwise, levels touched (long: high >= level) fill in order of distance from E: each target in turn,
+    and Q, which closes all that is left. A level the bar opened beyond fills at the open.
+- After the +1.5R partial fills, the stop moves to E from the next bar on.
+- An open trade at the last bar of the data closes at that bar's close: reason `period_end`.
+
+R and money
+- R = sum_k f_k x side x (fill_k - E) / D - commission / D - swap.
+- FX commission, total per trade: 0.00006 price units on EURUSD, GBPUSD, AUDUSD; 0.00006 x E on USDJPY
+  ($6 per 100,000 units in quote currency). Indices: 0.
+- Swap: 0.02R x (fraction open) for each calendar NY day between the previous fill date and the next
+  (Friday to Monday = 3). Stress runs use 0.04R.
+- Daily R series for G5: each fill's R share is booked on its fill NY day; commission and swap on the
+  final exit day. All existing days of the dev period are included, with zeros.
+
+Statistics
+- PF = sum of positive trade R / |sum of negative trade R|.
+- G3 and H1 null: for each real trade, the trade life is simulated twice, as a long and as a short, from
+  the same entry bar. The real trade's R must equal its simulated R for its real side (checked on every
+  trade). Each null repetition permutes the real side labels across trades and takes the precomputed R.
+  10,000 repetitions, numpy default_rng(20261221).
+- G4: 10,000 resamples of trade R with replacement, same rng seed 20261221, PF 5th percentile.
+- G5: 10,000 circular block bootstraps (block 5 days) of the daily R series, max drawdown of cumulative
+  R, 95th percentile. Same seed.
+- Stress runs are full reruns of the simulation with spread x 1.5 and x 2 (entries and exits change).
+
+Code layout
+- Main: `src/v17/setups/c33_pivot.py` (numpy, per-day slices), tests in `tests/unit/test_c33_pivot.py`.
+- Independent: `scripts/check_c33_pivot.py`, a plain per-bar loop that imports nothing from the main
+  module. It reads the same data files and the same `cost.py` constants (inputs, not logic).
+- Runner: `scripts/run_c33_pivot.py`, output in `out/c33/`.
