@@ -1,0 +1,9 @@
+{
+  "rows_in": 2959423,
+  "flat_filler_dropped": 179793,
+  "rows_out": 2779630,
+  "first_close": "2018-03-12 06:07:00+00:00",
+  "last_close": "2026-10-14 12:48:00+00:00",
+  "ohlc_inconsistent_rows": 0,
+  "negative_spread_rows": 0
+}
