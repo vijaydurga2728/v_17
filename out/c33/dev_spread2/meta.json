@@ -1,0 +1,51 @@
+{
+  "USA500IDXUSD": {
+    "trades": 1284,
+    "days": 1478,
+    "first_day": "2018-04-12",
+    "last_day": "2023-12-29",
+    "filler_dropped_all_years": 614327
+  },
+  "USATECHIDXUSD": {
+    "trades": 1298,
+    "days": 1478,
+    "first_day": "2018-04-12",
+    "last_day": "2023-12-29",
+    "filler_dropped_all_years": 446260
+  },
+  "USA30IDXUSD": {
+    "trades": 1299,
+    "days": 1478,
+    "first_day": "2018-04-12",
+    "last_day": "2023-12-29",
+    "filler_dropped_all_years": 443884
+  },
+  "EURUSD": {
+    "trades": 3241,
+    "days": 3644,
+    "first_day": "2010-01-01",
+    "last_day": "2023-12-29",
+    "filler_dropped_all_years": 38389
+  },
+  "GBPUSD": {
+    "trades": 2280,
+    "days": 2601,
+    "first_day": "2014-01-02",
+    "last_day": "2023-12-29",
+    "filler_dropped_all_years": 28447
+  },
+  "USDJPY": {
+    "trades": 2056,
+    "days": 2341,
+    "first_day": "2015-01-02",
+    "last_day": "2023-12-29",
+    "filler_dropped_all_years": 19248
+  },
+  "AUDUSD": {
+    "trades": 2070,
+    "days": 2341,
+    "first_day": "2015-01-02",
+    "last_day": "2023-12-29",
+    "filler_dropped_all_years": 22041
+  }
+}

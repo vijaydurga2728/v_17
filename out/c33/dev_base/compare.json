@@ -1,0 +1,45 @@
+{
+  "USA500IDXUSD": {
+    "main": 1284,
+    "check": 1284,
+    "mismatch": 0,
+    "max_abs_r_diff": 0.0
+  },
+  "USATECHIDXUSD": {
+    "main": 1298,
+    "check": 1298,
+    "mismatch": 0,
+    "max_abs_r_diff": 0.0
+  },
+  "USA30IDXUSD": {
+    "main": 1299,
+    "check": 1299,
+    "mismatch": 0,
+    "max_abs_r_diff": 0.0
+  },
+  "EURUSD": {
+    "main": 3241,
+    "check": 3241,
+    "mismatch": 0,
+    "max_abs_r_diff": 0.0
+  },
+  "GBPUSD": {
+    "main": 2280,
+    "check": 2280,
+    "mismatch": 0,
+    "max_abs_r_diff": 0.0
+  },
+  "USDJPY": {
+    "main": 2056,
+    "check": 2056,
+    "mismatch": 0,
+    "max_abs_r_diff": 0.0
+  },
+  "AUDUSD": {
+    "main": 2070,
+    "check": 2070,
+    "mismatch": 0,
+    "max_abs_r_diff": 0.0
+  },
+  "MATCH": true
+}
