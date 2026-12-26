@@ -41,4 +41,5 @@ c37,2026-12-26,"Turtle Soup 1995 daily rules; one pooled verdict on US100 US500 
 c38,2026-12-26,"Intraday discovery: 7 markets x 6 times x 3 conditions x 2 directions",252,exact,STOPPED,out/c38/VERDICT.md
 c39,2026-12-26,"80% value-area rule; one pooled verdict on US100 US500 US30",1,exact,FAILED,out/c39/VERDICT.md
 c40,2026-12-26,"Rebalancing flow (Harvey-Mazzoleni-Melone): US500 every day by the combined signal",1,exact,FAILED,out/c40/VERDICT.md
-c41,2026-12-26,"Gold day/night split (Donati-Jung): XAUUSD long 11:00 to 02:00 New York every day",1,exact,PRE-REGISTERED,docs/superpowers/specs/2026-12-26-c41-gold-day-night-prereg.md
+c41,2026-12-26,"Gold day/night split (Donati-Jung): XAUUSD long 11:00 to 02:00 New York every day",1,exact,FAILED,out/c41/VERDICT.md
+c42,2026-12-26,"Owner three-setups file run as written: Silver Bullet M3 + ICT 2022 Model M5 + intraday Turtle Soup M5 on US100 US500 US30 pooled; 3 verdicts + 2 touch-fill reports",5,exact,PRE-REGISTERED (awaiting owner review),docs/superpowers/specs/2026-12-26-c42-three-setups-prereg.md

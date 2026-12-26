@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0",
+  "name": "three_setups_rule_spec",
+  "generated_on": "2026-12-26",
+  "status": "Test specification only. Not a validated strategy. No setup in this file is known to pass the acceptance gates below.",
+  "read_first": [
+    "All three setups are price-only ideas from public sources. Public tests of them found profit factors between 0.72 and 1.00 (see prior_public_tests).",
+    "Every rule is exact. No judgement words are used. Where the original teaching was vague, a number was chosen and tagged source=course_choice. Those numbers are untested.",
+    "Do not tune the course_choice numbers on the same data you use for the verdict."
+  ],
+  "source_tags": {
+    "ict": "Taught by Michael Huddleston (ICT).",
+    "book_1995": "Connors and Raschke, Street Smarts, 1995.",
+    "course_choice": "Chosen while writing the three courses to make the rule exact. Untested."
+  },
+  "conventions": {
+    "clock_timezone": "America/New_York",
+    "dst": "Use the tz database. Never hard-code a UTC offset.",
+    "bar_time": "A bar is named by its open time.",
+    "signal_timing": "Every condition is evaluated at bar close. An order created at the close of bar i is active from bar i+1.",
+    "direction": "All rules are written for LONG. For SHORT, mirror them: swap high/low, above/below, min/max, and the sign of every buffer.",
+    "price_series": "Bid OHLC. A long entry and a short exit pay ask = bid + spread.",
+    "same_bar_stop_and_target": "stop_first",
+    "limit_fill_model": {
+      "rule": "A buy limit at price P fills on a bar only if low <= P - through_ticks * tick_size.",
+      "through_ticks": 1,
+      "note": "One public test of the 2022 Model was about +0.03R per trade with touch fills and about -0.21R with through fills. Report both."
+    },
+    "stop_entry_fill_model": "A buy stop at price P fills on the first bar with high >= P, at max(P, bar_open) + slippage.",
+    "stop_loss_fill_model": "A protective sell stop at price S fills on the first bar with low <= S, at min(S, bar_open) - slippage.",
+    "one_position": "At most one open position and one pending entry order per symbol."
+  },
+  "parameters": {
+    "atr_period": { "value": 14, "unit": "bars of the setup timeframe, Wilder smoothing", "source": "course_choice" },
+    "pivot_n": { "value": 2, "unit": "bars on each side", "source": "course_choice" },
+    "min_penetration_ticks": { "value": 1, "unit": "ticks", "source": "course_choice" },
+    "reclaim_max_bars_sweep": { "value": 2, "unit": "bars, counting the penetrating bar as 1", "source": "course_choice" },
+    "min_gap_atr": { "value": 0.10, "unit": "ATR multiples", "source": "course_choice" },
+    "displacement_mult": { "value": 1.5, "unit": "times the mean absolute body of the previous 20 bars", "source": "course_choice" },
+    "displacement_lookback": { "value": 20, "unit": "bars", "source": "course_choice" },
+    "stop_buffer_atr": { "value": 0.10, "unit": "ATR multiples", "source": "course_choice" },
+    "target_buffer_atr": { "value": 0.10, "unit": "ATR multiples", "source": "course_choice" },
+    "entry_buffer_ticks": { "value": 1, "unit": "ticks", "source": "course_choice" },
+    "equal_level_tolerance_atr": { "value": 0.10, "unit": "ATR multiples", "source": "course_choice" },
+    "rr_min": { "value": 2.0, "unit": "reward divided by risk", "source": "course_choice" },
+    "day_rollover": { "value": "17:00", "unit": "America/New_York clock", "source": "course_choice" },
+    "risk_per_trade_pct": { "value": 0.5, "unit": "percent of equity", "source": "course_choice" },
+    "max_losses_per_day": { "value": 2, "unit": "losing trades per symbol per trading day, then no new orders", "source": "course_choice" },
+    "news_block_minutes_before": { "value": 15, "unit": "minutes", "source": "course_choice" },
+    "news_block_minutes_after": { "value": 15, "unit": "minutes", "source": "course_choice" }
+  },
+  "definitions": {
+    "atr": "Wilder ATR over atr_period bars of the setup timeframe, read at the last closed bar.",
+    "trading_day": "From day_rollover to the next day_rollover.",
+    "pivot_high": "Bar p is a pivot high if high[p] > high[p-k] and high[p] >= high[p+k] for every k in 1..pivot_n. It is confirmed, and may be used, only after bar p+pivot_n has closed.",
+    "pivot_low": "Mirror of pivot_high.",
+    "level": {
+      "fields": ["id", "side (high or low)", "price", "created_at"],
+      "kinds": {
+        "PDH": "Highest high of the previous trading_day. side=high.",
+        "PDL": "Lowest low of the previous trading_day. side=low.",
+        "DAY_HIGH": "Highest high of the current trading_day up to the last bar that closed before the session or window opened. side=high.",
+        "DAY_LOW": "Lowest low of the current trading_day up to the last bar that closed before the session or window opened. side=low.",
+        "EQ_HIGH": "Two confirmed pivot highs in the current or previous trading_day whose prices differ by <= equal_level_tolerance_atr * atr. price = the higher of the two. side=high.",
+        "EQ_LOW": "Mirror of EQ_HIGH. price = the lower of the two. side=low."
+      },
+      "untaken": "A high-side level is untaken at bar i if no bar after created_at up to and including i has high > price. Mirror for low-side levels."
+    },
+    "sweep_low": "For an untaken low-side level L: bar s has low[s] < L.price - min_penetration_ticks * tick_size, and a bar r with s <= r <= s + reclaim_max_bars_sweep - 1 has close[r] > L.price. sweep_bar = r. sweep_extreme = min(low[s..r]).",
+    "displacement_bar": "abs(close[i] - open[i]) >= displacement_mult * mean(abs(close[j] - open[j]) for j in i-displacement_lookback .. i-1).",
+    "bullish_fvg": "At bar i (bar3), with bar2 = i-1 and bar1 = i-2: low[i] > high[i-2] and (low[i] - high[i-2]) >= min_gap_atr * atr. far_edge = high[i-2]. near_edge = low[i]. mid = (near_edge + far_edge) / 2.",
+    "target_level_long": "Among untaken high-side levels with price > entry_price, the one with the lowest price. If none exists, there is no trade.",
+    "target_price_long": "target_level_long.price - target_buffer_atr * atr.",
+    "rr": "(target_price - entry_price) / (entry_price - stop_price). entry_price is the order price, not the fill price.",
+    "position_size": "floor to lot step of (equity * risk_per_trade_pct / 100) / ((entry_price - stop_price + spread) * value_per_price_unit_per_lot). If the result is below the minimum lot, there is no trade."
+  },
+  "global_filters": {
+    "news": {
+      "rule": "For each scheduled high-impact release at time T that affects the symbol: from T - news_block_minutes_before to T + news_block_minutes_after, create no entry orders and cancel every pending entry order.",
+      "open_position_rule": "At the close of the last bar that ends at or before T - news_block_minutes_before, close the position at market if its open profit is > 0. Otherwise leave the stop and target in place.",
+      "events": ["FOMC rate decision", "FOMC press conference", "FOMC minutes", "US CPI", "US Non-Farm Payrolls", "US ISM Manufacturing PMI", "US ISM Services PMI", "US JOLTS", "US PCE", "US GDP advance", "US retail sales"],
+      "data_needed": "Economic calendar with release timestamps. This is data outside price.",
+      "source": "course_choice"
+    },
+    "daily_loss_stop": "After max_losses_per_day losing trades on a symbol in one trading_day, create no new orders on that symbol until the next trading_day.",
+    "rr_gate": "If rr < rr_min at the moment the order would be created, there is no trade."
+  },
+  "setups": [
+    {
+      "id": "silver_bullet",
+      "label": "ICT Silver Bullet",
+      "timeframe": { "default": "M3", "allowed": ["M1", "M3", "M5"], "source": "course_choice" },
+      "windows_new_york": [
+        { "id": "london_open", "start": "03:00", "end": "04:00" },
+        { "id": "ny_am", "start": "10:00", "end": "11:00" },
+        { "id": "ny_pm", "start": "14:00", "end": "15:00" }
+      ],
+      "windows_source": "ict",
+      "counterparty_hypothesis": "Traders whose protective stops rest beyond a visible old high or low are forced to exit at market when price reaches them. Unproven: public tests found the three windows no better than other hours.",
+      "long_rules": [
+        { "step": 1, "name": "sweep", "rule": "A sweep_low of an untaken low-side level (PDL, DAY_LOW or EQ_LOW) with sweep_bar open time in [window.start - 60 minutes, window.end).", "source": "course_choice" },
+        { "step": 2, "name": "gap", "rule": "The first bullish_fvg with bar1 index >= sweep_bar index, whose bar2 and bar3 both open inside the window, and whose bar2 is a displacement_bar.", "source": "ict for the gap inside the window; course_choice for the displacement test" },
+        { "step": 3, "name": "entry_order", "rule": "At the close of bar3 create a buy limit at near_edge.", "source": "ict" },
+        { "step": 4, "name": "stop", "rule": "stop_price = sweep_extreme - stop_buffer_atr * atr.", "source": "course_choice" },
+        { "step": 5, "name": "target", "rule": "target_price_long, measured from the order price.", "source": "ict" },
+        { "step": 6, "name": "cancel", "rule": "Cancel the unfilled order at the first of: window.end; any bar with high >= target_price; any bar with low < sweep_extreme.", "source": "course_choice" },
+        { "step": 7, "name": "exit", "rule": "Exit at the first of: stop_price; target_price; market at the close of the last bar that ends at or before window.end + 45 minutes.", "source": "course_choice" },
+        { "step": 8, "name": "limits", "rule": "At most one filled trade per window. If that trade is stopped out, one more trade is allowed in the same window, and it needs a new sweep_low and a new bullish_fvg that both occur after the stop-out.", "source": "course_choice" }
+      ],
+      "variants": [
+        { "id": "ict_minimal", "change": "Drop step 1. Take the first bullish_fvg whose bar2 and bar3 open inside the window, only if target_level_long exists. stop_price = min(low[bar1], low[bar2]) - stop_buffer_atr * atr.", "source": "ict" },
+        { "id": "mid_entry", "change": "Buy limit at mid instead of near_edge.", "source": "ict" },
+        { "id": "half_at_1r", "change": "Close half the position at entry_price + 1.0 * (entry_price - stop_price), then move the stop to entry_price.", "source": "course_choice" }
+      ]
+    },
+    {
+      "id": "ict_2022_model",
+      "label": "ICT 2022 Model",
+      "timeframe": { "default": "M5", "allowed": ["M1", "M5", "M15"], "source": "course_choice" },
+      "sessions_new_york": [
+        { "id": "london", "start": "02:00", "end": "05:00" },
+        { "id": "ny_forex", "start": "07:00", "end": "10:00" },
+        { "id": "ny_am_index", "start": "08:30", "end": "11:00" },
+        { "id": "ny_pm_index", "start": "13:30", "end": "16:00" }
+      ],
+      "sessions_source": "ict",
+      "extra_parameters": {
+        "raid_to_shift_max_bars": { "value": 12, "source": "course_choice" },
+        "max_trades_per_session": { "value": 2, "source": "course_choice" }
+      },
+      "counterparty_hypothesis": "Same as silver_bullet, plus traders who entered in the direction of the raid and must exit when the last swing breaks. Unproven: a 22,139-trade public test matched random entries.",
+      "long_rules": [
+        { "step": 1, "name": "raid", "rule": "A sweep_low of an untaken low-side level (PDL, DAY_LOW or EQ_LOW) with sweep_bar open time in [session.start - 60 minutes, session.end). raid_extreme = sweep_extreme.", "source": "ict" },
+        { "step": 2, "name": "swing", "rule": "S = the most recent pivot_high that was confirmed before the first penetrating bar of the raid.", "source": "course_choice" },
+        { "step": 3, "name": "shift", "rule": "m = the first bar after sweep_bar with close[m] > S.price. m must open inside the session and m - sweep_bar <= raid_to_shift_max_bars. A high above S.price without a close above it does not count.", "source": "course_choice. Student notes of the ICT lessons say a close is not required." },
+        { "step": 4, "name": "gap", "rule": "Candidate gaps = every bullish_fvg whose bar2 index is in [sweep_bar + 1, m]. If there is none, there is no trade.", "source": "ict" },
+        { "step": 5, "name": "half_rule", "rule": "At each bar close i >= m compute leg_high = max(high[sweep_bar .. i]) and half = (raid_extreme + leg_high) / 2. A candidate is valid while near_edge <= half. Use the valid candidate with the lowest near_edge.", "source": "ict" },
+        { "step": 6, "name": "entry_order", "rule": "While a valid candidate exists, keep a buy limit at its near_edge.", "source": "ict" },
+        { "step": 7, "name": "stop", "rule": "stop_price = raid_extreme - stop_buffer_atr * atr.", "source": "ict" },
+        { "step": 8, "name": "target", "rule": "target_price_long, measured from the order price.", "source": "ict" },
+        { "step": 9, "name": "cancel", "rule": "Cancel the unfilled order at the first of: session.end; any bar with high >= target_price; any bar with low < raid_extreme.", "source": "course_choice" },
+        { "step": 10, "name": "exit", "rule": "Exit at the first of: stop_price; target_price; market at the close of the last bar of the session.", "source": "course_choice" },
+        { "step": 11, "name": "limits", "rule": "At most max_trades_per_session filled trades. A second trade needs a new shift bar and a new bullish_fvg that both occur after the first trade closed.", "source": "course_choice" }
+      ],
+      "variants": [
+        { "id": "tight_stop", "change": "stop_price = low[bar1 of the chosen gap] - stop_buffer_atr * atr.", "source": "ict" },
+        { "id": "htf_bias", "change": "Long only if the last completed H4 close is above the mean of the last 20 completed H4 closes. Short only if below.", "source": "course_choice" },
+        { "id": "half_at_leg_high", "change": "Close half the position at leg_high as measured at fill time, then move the stop to entry_price.", "source": "course_choice" }
+      ]
+    },
+    {
+      "id": "turtle_soup",
+      "label": "Turtle Soup (failed breakout), intraday form",
+      "timeframe": { "default": "M5", "allowed": ["M5", "M15"], "source": "course_choice" },
+      "sessions_new_york": "Same list as ict_2022_model.sessions_new_york.",
+      "sessions_source": "course_choice",
+      "extra_parameters": {
+        "reclaim_max_bars": { "value": 6, "unit": "bars after the first breaking bar", "source": "course_choice" },
+        "order_valid_bars": { "value": 3, "source": "course_choice" },
+        "max_prior_failed_breaks_of_level": { "value": 1, "unit": "per trading_day", "source": "course_choice" },
+        "max_attempts_per_level_per_day": { "value": 2, "source": "course_choice" },
+        "trend_efficiency_max": { "value": 0.6, "source": "course_choice" }
+      },
+      "counterparty_hypothesis": "Breakout traders who sold the break of an old low are losing once price closes back above it, and must buy to exit. Unproven: a gold test of 881 trades did slightly worse than random entries.",
+      "long_rules": [
+        { "step": 1, "name": "level", "rule": "A low-side level (PDL, DAY_LOW or EQ_LOW) that is untaken when the session opens.", "source": "ict for any visible level; book_1995 used the 20-day low only" },
+        { "step": 2, "name": "break", "rule": "b = the first bar that opens inside the session with low[b] < level.price - min_penetration_ticks * tick_size.", "source": "book_1995" },
+        { "step": 3, "name": "close_back", "rule": "r = the first bar with b <= r <= b + reclaim_max_bars and close[r] > level.price. A close equal to level.price does not count. If there is no such bar, there is no trade on this level today. break_extreme = min(low[b..r]).", "source": "course_choice" },
+        { "step": 4, "name": "level_use_filter", "rule": "Count earlier (break, close_back) pairs on the same level in the current trading_day. If the count > max_prior_failed_breaks_of_level, there is no trade.", "source": "course_choice" },
+        { "step": 5, "name": "trend_filter", "rule": "day_open = open of the first bar of the trading_day. eff = abs(close[r] - day_open) / (day_high_so_far - day_low_so_far). If close[r] < day_open and eff >= trend_efficiency_max, there is no long trade.", "source": "course_choice" },
+        { "step": 6, "name": "entry_order", "rule": "At the close of bar r create a buy stop at high[r] + entry_buffer_ticks * tick_size, active for bars r+1 .. r+order_valid_bars.", "source": "book_1995 for the stop entry; course_choice for the price and life" },
+        { "step": 7, "name": "cancel", "rule": "Cancel the unfilled order at the first of: any bar with low < break_extreme; the end of bar r+order_valid_bars; session.end.", "source": "course_choice" },
+        { "step": 8, "name": "stop", "rule": "stop_price = break_extreme - stop_buffer_atr * atr.", "source": "book_1995" },
+        { "step": 9, "name": "target", "rule": "target_price_long, measured from the order price.", "source": "course_choice" },
+        { "step": 10, "name": "exit", "rule": "Exit at the first of: stop_price; target_price; market at the close of the last bar of the session.", "source": "course_choice" },
+        { "step": 11, "name": "retry", "rule": "After a cancel by a new low, or after a stop-out, the bar that made the new low becomes b and steps 3 to 10 repeat. Total attempts per level per trading_day <= max_attempts_per_level_per_day.", "source": "course_choice" }
+      ],
+      "variants": [
+        { "id": "daily_original", "change": "Timeframe D1. Today's low is below the lowest low of the previous 20 sessions, and that previous 20-day low was made at least 4 sessions ago. Buy stop 5 to 10 ticks above the previous 20-day low, valid for today only. After the fill, protective stop 1 tick below today's low as known at fill time.", "source": "book_1995" },
+        { "id": "after_news", "change": "If bar b opens within 5 minutes after a high-impact release, set r = the third bar after the release bar, require close[r] > level.price, and place the buy stop at max(high of those three bars) + entry_buffer_ticks * tick_size.", "source": "course_choice" },
+        { "id": "half_at_middle", "change": "Close half the position at (level.price + target_level_long.price) / 2, then move the stop to entry_price.", "source": "course_choice" }
+      ]
+    }
+  ],
+  "acceptance_gates": {
+    "source": "Copied from the project's own requirements.",
+    "gross_edge_vs_cost": "Mean gross gain per trade >= 3 * round-trip cost.",
+    "min_trades_in_test": 200,
+    "min_trades_per_year": 30,
+    "profit_factor_min": 1.30,
+    "must_beat_random_entries": true,
+    "t_stat_min": 3.12,
+    "max_drawdown_r": 16,
+    "must_survive_spread_multiple": 2
+  },
+  "inputs_required_from_user": {
+    "A_costs": {
+      "status": "missing",
+      "how": "FTMO MT5 demo, right-click the symbol, Specification.",
+      "per_symbol_fields": ["spread_new_york_hours", "spread_overnight", "swap_long", "swap_short", "triple_swap_day", "min_lot", "contract_size", "tick_size"],
+      "symbols": { "US100.cash": null, "US500.cash": null, "US30.cash": null, "XAUUSD": null }
+    },
+    "B_own_observation": null,
+    "C_data_outside_price": null,
+    "D_limits": { "markets_allowed": null, "hold_overnight": null, "max_trades_per_day": null, "budget_for_paid_data": null },
+    "E_success_definition": null
+  },
+  "prior_public_tests": [
+    { "setup": "silver_bullet", "market": "Micro E-mini Nasdaq-100, 03:00-04:00 window", "period": "3 years", "trades": 388, "win_rate": 0.24, "profit_factor": 0.98, "note": "Net loss after costs. Deepest drawdown 41.4 percent.", "url": "https://traderssecondbrain.com/strategies/ict-silver-bullet-3-4am-new-york-window" },
+    { "setup": "silver_bullet (first FVG)", "market": "ES", "period": "2014 to 2026-08", "trades": 2403, "win_rate": 0.265, "profit_factor": 0.72, "url": "https://medium.com/@moonthetrain/ict-trading-strategy-backtest-79-setups-on-es-and-nq-4c3f36a06b4f" },
+    { "setup": "silver_bullet (first FVG)", "market": "NQ", "period": "2014 to 2026-08", "trades": 2391, "win_rate": 0.279, "profit_factor": 0.77, "url": "https://medium.com/@moonthetrain/ict-trading-strategy-backtest-79-setups-on-es-and-nq-4c3f36a06b4f" },
+    { "setup": "ict_2022_model", "market": "ES", "period": "2014 to 2026-08", "trades": 337, "win_rate": 0.353, "profit_factor": 0.87, "url": "https://medium.com/@moonthetrain/ict-trading-strategy-backtest-79-setups-on-es-and-nq-4c3f36a06b4f" },
+    { "setup": "ict_2022_model", "market": "NQ", "period": "2014 to 2026-08", "trades": 322, "win_rate": 0.354, "profit_factor": 0.74, "url": "https://medium.com/@moonthetrain/ict-trading-strategy-backtest-79-setups-on-es-and-nq-4c3f36a06b4f" },
+    { "setup": "ict_2022_model", "market": "48 market and session cells pooled", "trades": 22139, "win_rate": 0.333, "profit_factor": 1.003, "r_per_trade": 0.0017, "note": "Target 2R, so 33.3 percent is the random-entry win rate. 0 of 48 cells passed.", "url": "https://github.com/Aaron24-gif/ict2022-null-test" },
+    { "setup": "ict_2022_model", "market": "12 markets pooled", "by_timeframe": [ { "tf": "M1", "r_per_trade": -0.25, "trades": 41541, "win_rate": 0.28 }, { "tf": "M5", "r_per_trade": -0.08, "trades": 14009, "win_rate": 0.37 }, { "tf": "M15", "r_per_trade": -0.04, "trades": 7069, "win_rate": 0.44 } ], "url": "https://www.tradingview.com/script/Doc312Ae/" },
+    { "setup": "turtle_soup (previous-day level)", "market": "XAUUSD", "period": "2021-01 to 2026-04", "trades": 881, "win_rate": 0.335, "profit_factor": 0.923, "r_per_trade": -0.054, "note": "Random-entry control was -0.040R. 0 of 9 exit combinations were positive.", "url": "https://fxabsolute.com/research/xauusd-strategy-backtest" }
+  ]
+}
