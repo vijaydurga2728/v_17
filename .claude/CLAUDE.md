@@ -1,15 +1,13 @@
 # CLAUDE.md — v17
 
-<!-- Save as ./CLAUDE.md in the repo root. Target under 200 lines.
-     This file is CONTEXT, not enforcement. Anything that MUST NOT happen
-     needs a PreToolUse hook. See "Hooks required" at the bottom. -->
+<!-- Target under 200 lines. This file is context. .claude/hooks/guard.py does the blocking. -->
 
 ## Project
 
 v17 is a local Python trading-strategy research lab plus an MT5 execution layer.
 Goal: pass an FTMO $10k challenge. Windows laptop beside the MT5 terminal, no VPS.
 
-**STATUS: no strategy has passed the validation gate. 32 cycles tested, 0 passes.**
+**STATUS: no strategy has passed the validation gate.** `docs/research/trial_log.csv` lists every cycle.
 There is no `data/state/GATE_PASSED` file. Do not trade live. Do not imply any
 strategy is working, profitable, or close to passing.
 
@@ -49,26 +47,20 @@ Enforced design rules:
 - Live unlock is a file: `data/state/GATE_PASSED`, written only by `v17 validate`.
   `data/state/KILL` stops new entries.
 
-## Data traps (each has already caused a wrong result)
+## Data traps
 
-1. **Fake overnight index prices before 2018-04-12.** NAS100/SPX/US30 feeds repeat
-   the last price ~16:15 to 02:00 NY. Any feature using overnight index prices
-   (Asian range, overnight H1/H4 structure, 17:00 daily H/L, 18:00 gaps) must start
-   2018-04-12 or later. RTH-only and close-only features may use earlier data.
-2. **Daily bar convention.** UTC dailies include Sunday stubs. MT5 brokers use NY
-   17:00 closes. Backtest and live must use the same convention.
-3. **Check session times on any new symbol.** DE40/XAU had a timezone bug (cycle 29).
-4. **Some spreads in `cost.py` are placeholders.** Verify against the real FTMO
-   account before trusting any result.
-5. **Holdout partitions are sacred.** Open a holdout once, after the dev gate
-   passes, never to tune.
+Full list: `.claude/rules/data-traps.md`. It loads when you touch data, setups,
+backtest code, cycle scripts or specs. Two that apply everywhere:
 
-## Research protocol (IMPORTANT — follow for every strategy)
+- No overnight index-price feature before 2018-04-12 (the feed is filler).
+- Holdout partitions are sacred. Open once, after the dev gate passes, never to tune.
+
+## Research protocol (for every strategy)
 
 1. **Pre-register** in `docs/superpowers/specs/` and commit it **before any run**.
    Lock: source, every rule, every parameter, data range, costs, gates, and what
    "shelve" means. If the source leaves a rule unstated (e.g. stop placement),
-   **ASK THE OWNER. Do not invent it.**
+   ask the owner. Do not invent it.
 2. Commit implementation conventions before the run.
 3. Code with unit tests on hand-made fixtures.
 4. **Independent re-implementation** (separate script) must match trade-for-trade
@@ -79,7 +71,7 @@ Enforced design rules:
    shelve. No second filter.
 8. Shelve means stop. Write `out/cNN/VERDICT.md`.
 
-YOU MUST NOT report results before step 4 has matched. Reporting early has already
+Do not report results before step 4 has matched. Reporting early has already
 destroyed trust on this project once.
 
 ## Gates (summary; full set in `docs/RULES.md`, 52 rules)
@@ -89,6 +81,8 @@ destroyed trust on this project once.
 - Sample: >= 200 OOS trades, >= 30 per fold.
 - Edge: OOS PF >= 1.8 for "profitable" (Tier 1 gate ~PF >= 1.3). Monte Carlo
   5th-percentile PF > 1.0. 95th-percentile drawdown <= 8%.
+- Luck bar (ADR 0010): OOS daily t-stat > `max(3.0, luck_bar(trials))`. Log every cycle and its
+  planned variant count in `docs/research/trial_log.csv` at pre-registration. Counts never go down.
 - Luck test: permutation or random-entry. **Use mean R as the main statistic** —
   PF is inflated by drift in trending indices.
 - Costs: real broker spread, >= 0.3 pip slippage per side, commission where it
@@ -122,8 +116,8 @@ Target ~1 trade/day/instrument so the consistency rule is easy to meet.
 - `scripts/live_ftmo_runner.py` docstring claims a "verified Cycle 22 portfolio".
   **That is false.** Cycle 22 was shelved, 0/24 exit configs passed, best PF 1.00.
   Treat the script as plumbing only.
-- Cycles 29-32 code, results and tests are **uncommitted** on the working tree.
-  Commit or discard with the owner's approval before new work.
+- Check `git status` before new work. Commit or discard uncommitted work only with
+  the owner's approval.
 - `out/live_ftmo/state.json` and `economic_calendar.json` are runtime files, not source.
 - Repo root has scratch files (`brain_scratch_compare.py`, `diagnostic.py`,
   `scratch/`, `test-output.txt`). Not part of the system.
@@ -155,15 +149,10 @@ manual forward paper test: 2 trades, both losses (~-4.45R). Kill rules frozen in
 ## References
 
 `docs/SPEC.md` · `docs/ARCHITECTURE.md` · `docs/API.md` · `docs/RULES.md` ·
-`docs/decisions/0001`-`0009` · `docs/superpowers/specs/` · `out/cNN/VERDICT.md` ·
+`docs/decisions/` · `docs/superpowers/specs/` · `out/cNN/VERDICT.md` ·
 `docs/research/2026-12-08-ftmo-edge-maths.md` (read before proposing any new cycle)
 
-<!-- Hooks required — this file cannot enforce any of the above:
-     1. PreToolUse on Bash: block commands matching live_ftmo_runner|v17 live
-        unless data/state/GATE_PASSED exists.
-     2. PreToolUse on Bash: block any command containing MT5_PASSWORD / real
-        server names / .env contents.
-     3. PreToolUse on Edit/Write: block writes to docs/RULES.md,
-        src/v17/risk/ftmo_rules.py, validation/ thresholds, and out/cNN/VERDICT.md.
-     4. PreToolUse on Read/Bash: block paths matching */holdout/*.
-     5. Stop hook: fail unless pytest passed. -->
+<!-- .claude/hooks/guard.py has checks for: live trading without GATE_PASSED (rule 1),
+     credentials (rule 2), frozen files and published verdicts (rule 3), holdout data
+     (rule 4), failing unit tests at stop (rule 5), and cycle run/check scripts without
+     a committed pre-registration and trial-log row (rule 6). -->
