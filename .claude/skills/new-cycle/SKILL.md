@@ -15,7 +15,7 @@ mistakes already made.
 
 1. **Screen.** Read `docs/research/2026-12-08-ftmo-edge-maths.md` and the "Closed lines of research" list. If the idea
    is a closed line or a second version of a shelved cycle, say so and stop unless the owner gives a new written
-   hypothesis.
+   hypothesis. Then apply the entry bar below. An idea that does not clear it stops here.
 2. **Pre-register.** Next cycle id = last row of `docs/research/trial_log.csv` plus one. Copy
    `templates/prereg.md` to `docs/superpowers/specs/<YYYY-MM-DD>-c<NN>-<slug>-prereg.md` and fill every section.
    Every setting the source does not state goes in the "silent" table and is decided by the owner. Ask; do not invent.
@@ -35,6 +35,35 @@ mistakes already made.
 10. **Verdict.** Copy `templates/VERDICT.md` to `out/c<NN>/VERDICT.md`. Update the trial-log outcome. Add a memory
     entry. If failed: shelved means stop.
 
+## Entry bar (part of step 1)
+
+Owner decision, 2026-12-26: an idea is pre-registered only if its net edge per trade is above zero and its estimated
+chance of passing every gate is at least 20%. A cycle that is expected to fail still raises the luck bar (ADR 0010)
+for every later idea.
+
+Do the arithmetic from the source's published figures and the cost assumptions only. **Open no project price data
+and compute no return.** If any return was looked at, the idea is a trial and must be logged, whatever the estimate.
+
+Write down these seven inputs:
+
+1. Gross edge per trade, from the source's most recent or out-of-sample period, not its full sample.
+2. Round-trip cost: spread, slippage, commission, and financing for each night held. Say which figures are measured
+   and which are placeholders.
+3. Net edge per trade, in price units and in R.
+4. Expected trade count in the development period, against the 200-trade minimum.
+5. Expected daily t-stat at that count, against `required_t_stat(trials)` in `src/v17/validation/luck_bar.py`, where
+   `trials` is the current total of the variants column in `docs/research/trial_log.csv` plus this cycle's planned
+   variants.
+6. Evidence against: decay in the source, costs the source itself reports, how the rule was chosen.
+7. Estimated chance of passing every gate, as one number.
+
+- **Below the bar** (net edge <= 0, or estimate under 20%): append an entry to `docs/research/rejected_ideas.md` in
+  the format that file gives. Add no row to `trial_log.csv`. Tell the owner and stop.
+- **At or above the bar:** carry the seven inputs into the pre-registration's "Evidence against this idea" section
+  and go to step 2.
+
+The estimate is a judgment. Show the inputs so the owner can disagree. Do not adjust an input to clear the bar.
+
 ## Enforced by the hook
 
 `.claude/hooks/guard.py` rule 6 blocks `python scripts/run_c<NN>_*.py` and `check_c<NN>_*.py` until cycle NN has a
@@ -43,6 +72,8 @@ run. If the hook blocks, the fix is to finish step 3, never to rename the script
 
 ## Gotchas (each one has happened here)
 
+- **Running a cycle you expect to fail.** c41 estimated under 5% and ran. Each such run raises the luck bar for
+  every later idea.
 - **Results before MATCH.** Reporting early destroyed trust once. No R, PF, or win rate before step 7 passes.
 - **Invented rules.** A time cap that the source did not have turned GBPUSD wins into -2.45R losses.
 - **Second rescue.** One rescue test, pre-registered as an amendment before it runs. A second filter is a new cycle

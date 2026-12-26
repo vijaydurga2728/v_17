@@ -27,7 +27,9 @@ Date: YYYY-MM-DD. Status: DRAFT, not yet approved. (After approval: "frozen befo
 ## Evidence against this idea
 
 - <Decay, costs in the source, data-mining risk, power arithmetic done before the run.>
-- Estimated chance of passing every gate: <x%>.
+- Net edge per trade after costs: <value in price units and in R> (gross <g>, round-trip cost <c>, financing <f>).
+- Expected trades: <N>. Expected daily t-stat: <t>, against a required t-stat of <t_req> at <k> trials.
+- Estimated chance of passing every gate: <x%>. Entry bar: at least 20%, and net edge above zero.
 
 ## Data and costs
 
