@@ -272,3 +272,23 @@ Sessions on each New York date: 08:30-11:00 and 13:30-16:00. X = session start. 
 - FTMO spreads, tick sizes, minimum lots and trading hours for the three index symbols.
 - The public test figures quoted in the rules file.
 - Whether the rules file states the three methods as their teachers intend. It is the owner's file and is run as given.
+
+## Amendment 1 (2026-12-26): one rescue test, wider stop
+
+Written after the first run was judged (`out/c42/VERDICT.md`: all three setups failed) and before any code for this
+test. The owner asked twice for a wider stop and chose every setting below. This is the single rescue test that project
+rule 7 allows. It replaces the line "No rescue test" above for this one test only.
+
+- Reason given: with a stop buffer of 0.10 x ATR many stops sit inside the cost of one fill (Silver Bullet: 149 trades
+  with a stop under 1 point from the order).
+- Change: `stop_buffer_atr` goes from 0.10 to 1.0. Every stop becomes the sweep, raid or break extreme minus 1.0 x the
+  same ATR as before. Nothing else changes: the target buffer, the gap size and the equal-level tolerance stay at 0.10,
+  and the reward-to-risk rule stays at 2.0 measured against the new stop.
+- Setups: all three. Markets, period, costs, fills and every other convention are as above. Through fills only.
+- Trials: 3 more. The trial log entry for c42 goes from 5 to 8 variants; the luck bar is recomputed from that.
+- Gates: G1 to G7 as above, each setup alone. Fewer than 200 pooled trades stops that setup.
+- Both programs get the same change and must match on every trade again before any result is shown.
+- Output: `out/c42/rescue/<setup>/`. Second programs take one more argument, `--stop-buffer 1.0` (default 0.10).
+- This data has already been seen with the first stop, so a pass here is weaker evidence than a first-run pass and would
+  lead only to the holdout test H1, never straight to a demo.
+- Pass or fail, this is the last test of cycle 42. No other stop value, no further change.
