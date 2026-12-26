@@ -1,0 +1,40 @@
+cycle,date,hypothesis,variants,evidence,outcome,source
+c1,2026-11-10,"ICT Silver Bullet, 1 of 6 engines run",1,exact,SHELVED,docs/superpowers/plans/GATE_MANIFEST.md
+c2,2026-11-11,ORB reversal NAS100: naked + trend filter,2,exact,SHELVED,docs/superpowers/plans/GATE_MANIFEST.md
+c3,2026-11-11,Overnight gap fade NAS100,1,exact,SHELVED,docs/superpowers/plans/GATE_MANIFEST.md
+c4,2026-11-11,H1 ensemble: 8 planned engine-market pairs; number actually run not recovered,8,estimate,SHELVED,docs/superpowers/specs/2026-11-11-ensemble-h1-cycle4-design.md
+c4b,2026-11-17,D1 rewrite: 7 pairs + RSI2 on 2 FX + pooled FX + NY17 recheck,11,minimum,SHELVED,out/c4b_gates/ out/c4b_ny17/
+c5,2026-11-11,FX cointegration pairs: 1 fixed + 28 rolling,29,exact,SHELVED,git afaf94d c047d20
+c6,2026-11-16,SPX-led FX M5 grid,48,exact,SHELVED,out/c6/dev_grid.csv
+c7,2026-11-16,Gap continuation SPX D1 grid,36,exact,SHELVED,out/c7/dev_grid.csv
+c8,2026-11-16,Donchian: 18 configs x WTI and DXY,36,exact,SHELVED,out/c8/dev_grid_*.csv
+c9,2026-11-17,PDH/PDL sweep NAS100 M15,12,exact,SHELVED,out/c9/grid_report.csv
+c10,2026-11-17,Intraday momentum NAS100: G B Z,3,exact,SHELVED,out/c10/grid_report.csv
+c11,2026-11-17,RSI(2) on SPX and US30,2,exact,SHELVED,out/c11/dev_report.csv
+c12,2026-11-17,RSI(2) 7 FX x long-only and symmetric,14,exact,SHELVED,out/c12/dev_report.csv
+c13,2026-11-17,Connors RSI(2) + SMA200 on 3 indices,3,exact,SHELVED,out/c13/dev_report.csv
+c14,2026-11-17,RSI(2) old data: 8 tuning settings + 3 candidates x 2 markets,14,exact,PAPER TEST,out/c14/tuning.csv out/c14/fresh_exam.csv
+c15,2026-11-17,IBS indices: 4 tuning settings + winner on 2 markets,6,exact,DROPPED,out/c15/tuning.csv out/c15/exams.csv
+c16,2026-11-17,IBS FX: 4 tuning settings + winner on 7 markets,11,exact,DROPPED,out/c16/tuning.csv out/c16/exam_recent.csv
+c17,2026-11-17,Silver Bullet v2: 3 windows x 4 markets,12,exact,CLOSED,out/c17/dev_report.csv
+c18,2026-11-17,Silver Bullet v3: 3 windows x 4 markets,12,exact,CLOSED,out/c18/dev_report.csv
+c18b,2026-11-17,Silver Bullet v3 swing stop: 3 windows x 4 markets,12,exact,CLOSED,out/c18b/holdout_report.csv
+c19,2026-11-17,Silver Bullet v4: 3 windows x 4 markets,12,exact,CLOSED,out/c19/report.csv
+c20,2026-11-18,Silver Bullet v5: 3 windows x 6 markets,18,exact,CLOSED,out/c20/report.csv
+c21,2026-11-19,SB SMC spec; evaluated and counted in c23,0,exact,CLOSED,docs/superpowers/specs/2026-11-18-cycle21-sb-smc-spec-v1.md
+c22,2026-11-27,SB multi-asset 8 + unified 3 + live slots 11 + exit grid 24,46,minimum,SHELVED,out/c22_multi_asset_summary.csv out/c22_unified_portfolio_summary.csv out/c22/
+c23,2026-11-19,c21 Model A on 3 indices,3,exact,SHELVED,out/c23/real/
+c24,2026-11-23,SB antigravity variant; code exists and no results found,1,estimate,CLOSED,src/v17/setups/c24_silver_bullet_antigravity.py
+c25,2026-11-23,SB institutional variant: 9 slots with trades,9,minimum,CLOSED,out/c25/trades_dev.csv
+c26,2026-12-02,ICT sweep-MSS-FVG; setup count only and no P&L run,0,exact,SHELVED,git dcf26b8
+c27,2026-12-03,5-min ORB breakout; dropped before any run,0,exact,DROPPED,git de4bb02
+c28,2026-12-03,D1 portfolio: 4 sleeves + 4 risk settings + 1 rescue,9,minimum,SHELVED,git cycle28-portfolio:out/c28/VERDICT.md
+c29,2026-12-04,DE40 range breakout,1,exact,SHELVED,out/c29/VERDICT.md
+c30,2026-12-08,D1 pairs trading; one pooled verdict,1,exact,SHELVED,out/c30/VERDICT.md
+c31,2026-12-08,VIX/VIX3M filter: US500 at L=1.0 and 0.5 + US100 + US30,4,exact,FAILED,out/c31/VERDICT.md
+c32,2026-12-08,ICT-NT repo unchanged on US500,1,exact,FAILED,out/c32/VERDICT.md
+c33,2026-12-21,Pivot S/R; one pooled verdict on 7 markets,1,exact,SHELVED,out/c33/VERDICT.md
+c34,2026-12-21,Overnight drift; stopped before any test,0,exact,STOPPED,out/c34/VERDICT.md
+c35,2026-12-23,New York SSMT: US100 against US30,1,exact,STOPPED,out/c35/VERDICT.md
+c36,2026-12-23,Hourly gap pullback on US100,1,exact,FAILED,out/c36/VERDICT.md
+c37,2026-12-26,"Turtle Soup 1995 daily rules; one pooled verdict on US100 US500 US30",1,exact,PRE-REGISTERED,docs/superpowers/specs/2026-12-26-c37-turtle-soup-daily-prereg.md
