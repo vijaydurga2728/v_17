@@ -144,3 +144,25 @@ Code
   `scripts/run_c39_value_area.py`, output in `out/c39/`.
 - The count step prints trade counts only. R is not shown until both programs match on every trade: market, date, side,
   entry time, exit time and reason exactly, and VAL, VAH, prices and R to 1e-9.
+
+## Amendment 1 (2026-12-26): bad US30 prices in March 2020
+
+Written after the count step and the trade-for-trade match, before any R, profit factor or gate was computed or seen.
+Approved by the owner.
+
+What was found
+- Every cash session was compared with the official index values (Nasdaq 100, S&P 500, Dow Jones; daily open, high, low
+  and close). US100 and US500 agree: the median close differs by 0.02%.
+- In the US30 file the ask price is stuck at 24,567.25 from 2020-03-10 20:01 to 2020-03-31 19:59 New York (19,964
+  one-minute bars). The bid is correct. The mid price is therefore wrong by 600 to 3,000 points. Example: on 2020-03-23
+  the Dow closed at 18,591.93 and the file's mid closes at 21,575.42.
+- Three of the 684 matched trades are on these dates: US30 on 2020-03-13, 2020-03-17 and 2020-03-27.
+
+Rule (US30 only; US100 and US500 are unchanged)
+- Bad dates = the New York dates 2020-03-11 to 2020-03-31, both included.
+- A bad date has no trade and gives no value area. It stays in the day list, so the day after it (2020-04-01) has no
+  yesterday value area and no trade. The value area of 2020-04-01 is computed as usual and serves 2020-04-02.
+- A bad date is never a pool day for random entries.
+- Nothing else changes: no gate, no parameter, no other date and no other market.
+
+Both programs apply this rule and must match again on every trade before any result is computed.
