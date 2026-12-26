@@ -37,4 +37,5 @@ c33,2026-12-21,Pivot S/R; one pooled verdict on 7 markets,1,exact,SHELVED,out/c3
 c34,2026-12-21,Overnight drift; stopped before any test,0,exact,STOPPED,out/c34/VERDICT.md
 c35,2026-12-23,New York SSMT: US100 against US30,1,exact,STOPPED,out/c35/VERDICT.md
 c36,2026-12-23,Hourly gap pullback on US100,1,exact,FAILED,out/c36/VERDICT.md
-c37,2026-12-26,"Turtle Soup 1995 daily rules; one pooled verdict on US100 US500 US30",1,exact,PRE-REGISTERED,docs/superpowers/specs/2026-12-26-c37-turtle-soup-daily-prereg.md
+c37,2026-12-26,"Turtle Soup 1995 daily rules; one pooled verdict on US100 US500 US30",1,exact,FAILED,out/c37/VERDICT.md
+c38,2026-12-26,"Intraday discovery: 7 markets x 6 times x 3 conditions x 2 directions",252,exact,PRE-REGISTERED,docs/superpowers/specs/2026-12-26-c38-intraday-discovery-prereg.md
