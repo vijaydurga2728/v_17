@@ -1,7 +1,7 @@
 # Cycle 42 pre-registration: the owner's three rule sets, run as written
 
-Date: 2026-12-26. Status: DRAFT FOR OWNER REVIEW. Committed before any code. No code is written and nothing runs until
-the owner approves this file. Rules file: `2026-12-26-c42-three-setups-rules.json` (the owner's file, saved unchanged).
+Date: 2026-12-26. Status: frozen. Committed as a draft before any code (41f4aef); the owner read and approved it
+unchanged on 2026-12-26. Rules file: `2026-12-26-c42-three-setups-rules.json` (the owner's file, saved unchanged).
 
 ## Reopening three closed lines
 
