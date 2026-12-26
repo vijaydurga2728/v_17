@@ -8,12 +8,13 @@ from v17.validation.mcpt import permute_bars
 
 def _sample_bars() -> pd.DataFrame:
     n = 100
+    rng = np.random.default_rng(0)  # fixed: random bars made the midpoint match by chance
     ts = pd.date_range("2024-01-01 00:00", periods=n, freq="1min", tz="UTC")
-    base = 1.1000 + np.cumsum(np.random.normal(0, 0.0001, n))
+    base = 1.1000 + np.cumsum(rng.normal(0, 0.0001, n))
     opens = base
-    closes = base + np.random.normal(0, 0.00005, n)
-    highs = np.maximum(opens, closes) + np.abs(np.random.normal(0, 0.00005, n))
-    lows = np.minimum(opens, closes) - np.abs(np.random.normal(0, 0.00005, n))
+    closes = base + rng.normal(0, 0.00005, n)
+    highs = np.maximum(opens, closes) + np.abs(rng.normal(0, 0.00005, n))
+    lows = np.minimum(opens, closes) - np.abs(rng.normal(0, 0.00005, n))
     return pd.DataFrame(
         {
             "ts": ts,

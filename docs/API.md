@@ -337,7 +337,7 @@ v17 ingest-calendar [--week YYYY-WW]
 v17 backtest --symbol SYM --from YYYY-MM-DD --to YYYY-MM-DD [--seed N]
 v17 walkforward --symbol SYM [--folds 12] [--seed N]
 v17 montecarlo --run RUN_ID [--perm 500] [--block 500] [--block-size 5]
-v17 validate --run RUN_ID            # exit 0=pass, 1=fail
+v17 validate --run RUN_ID --cycle cNN  # exit 0=pass, 1=fail; cNN must be in docs/research/trial_log.csv
 v17 paper                            # FakeMT5 live loop
 v17 live [--dry-run]                 # requires GATE_PASSED
 v17 report [--day today|YYYY-MM-DD]

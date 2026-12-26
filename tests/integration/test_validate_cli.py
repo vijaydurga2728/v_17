@@ -20,6 +20,7 @@ _PASS_METRICS = {
     "oos_pf": 1.85,
     "oos_sharpe": 2.0,
     "oos_max_dd_pct": 5.5,
+    "oos_t_stat": 3.5,
 }
 
 _FAIL_METRICS = {
@@ -42,12 +43,18 @@ def _seed(tmp_path: Path, run_id: str, metrics: dict) -> None:
     (run_dir / "metrics.json").write_text(json.dumps(metrics))
     (run_dir / "montecarlo.json").write_text(json.dumps({"p5_pf": 1.4, "p95_max_dd_pct": 7.0}))
     (run_dir / "walkforward.json").write_text(json.dumps({"folds_passed": 6}))
+    log = tmp_path / "docs" / "research" / "trial_log.csv"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(
+        "cycle,date,hypothesis,variants,evidence,outcome,source\n"
+        "c1,2026-01-01,idea,5,exact,PENDING,test\n"
+    )
 
 
 def test_validate_pass_writes_sentinel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _seed(tmp_path, "runA", _PASS_METRICS)
     monkeypatch.setenv("V17_PROJECT_ROOT", str(tmp_path))
-    result = runner.invoke(app, ["validate", "--run", "runA"])
+    result = runner.invoke(app, ["validate", "--run", "runA", "--cycle", "c1"])
     assert result.exit_code == 0, result.stdout
     sentinel = tmp_path / "data" / "state" / "GATE_PASSED"
     assert sentinel.exists()
@@ -63,7 +70,21 @@ def test_validate_fail_revokes_and_exit_1(
     (tmp_path / "data" / "state" / "GATE_PASSED").write_text("stale")
     _seed(tmp_path, "runB", _FAIL_METRICS)
     monkeypatch.setenv("V17_PROJECT_ROOT", str(tmp_path))
-    result = runner.invoke(app, ["validate", "--run", "runB"])
+    result = runner.invoke(app, ["validate", "--run", "runB", "--cycle", "c1"])
     assert result.exit_code == 1
     assert "GATE FAILED" in result.stdout
     assert not (tmp_path / "data" / "state" / "GATE_PASSED").exists()
+
+
+def test_validate_unlogged_cycle_fails_and_revokes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _seed(tmp_path, "runC", _PASS_METRICS)
+    sentinel = tmp_path / "data" / "state" / "GATE_PASSED"
+    sentinel.parent.mkdir(parents=True)
+    sentinel.write_text("stale")
+    monkeypatch.setenv("V17_PROJECT_ROOT", str(tmp_path))
+    result = runner.invoke(app, ["validate", "--run", "runC", "--cycle", "c99"])
+    assert result.exit_code == 1
+    assert "c99" in result.stdout
+    assert not sentinel.exists()

@@ -327,3 +327,5 @@ class RunReport(_Frozen):
     walkforward_folds_passed: int = 0
     mc_p5_pf: float = 0.0
     mc_p95_max_dd_pct: float = 0.0
+    oos_t_stat: float = 0.0
+    trials: int = 0

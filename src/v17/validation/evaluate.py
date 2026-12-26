@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from v17.common.dtos import RunReport
+from v17.validation.luck_bar import required_t_stat
 from v17.validation.thresholds import VALIDATION_THRESHOLDS
 
 
@@ -41,4 +42,12 @@ def evaluate(
             f"folds_passed {report.walkforward_folds_passed} < "
             f"{int(thresholds['min_folds_passed'])}"
         )
+    if report.trials < 1:
+        reasons.append("trials 0: cycle not counted in the trial log")
+    else:
+        bar = required_t_stat(report.trials)
+        if not report.oos_t_stat > bar:  # also rejects NaN
+            reasons.append(
+                f"oos_t_stat {report.oos_t_stat:.2f} <= {bar:.2f} (luck bar, {report.trials} trials)"
+            )
     return (len(reasons) == 0, reasons)

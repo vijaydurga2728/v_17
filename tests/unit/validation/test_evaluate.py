@@ -28,6 +28,8 @@ def _report(**over: Any) -> RunReport:
         "walkforward_folds_passed": 6,
         "mc_p5_pf": 1.4,
         "mc_p95_max_dd_pct": 7.0,
+        "oos_t_stat": 3.5,
+        "trials": 100,
     }
     base.update(over)
     return RunReport(**base)
@@ -67,3 +69,19 @@ def test_fail_mc_fail_folds_fail_oos_count() -> None:
     assert any("mc_p95" in r for r in reasons)
     assert any("folds" in r for r in reasons)
     assert any("oos_trades" in r for r in reasons)
+
+
+def test_fail_t_stat_at_or_below_floor() -> None:
+    for t in (0.0, 3.0, float("nan")):
+        ok, reasons = evaluate(_report(oos_t_stat=t))
+        assert ok is False and any("oos_t_stat" in r for r in reasons)
+
+
+def test_luck_bar_rises_above_floor_with_many_trials() -> None:
+    ok, reasons = evaluate(_report(oos_t_stat=3.5, trials=10_000))
+    assert ok is False and any("oos_t_stat" in r for r in reasons)
+
+
+def test_fail_without_trial_count() -> None:
+    ok, reasons = evaluate(_report(trials=0))
+    assert ok is False and any("trials" in r for r in reasons)

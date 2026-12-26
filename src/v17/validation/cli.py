@@ -11,13 +11,24 @@ from v17.common.types import RunId, Symbol
 from v17.config import get_settings
 from v17.validation.evaluate import evaluate
 from v17.validation.gate import GateWriter
+from v17.validation.luck_bar import TrialLogError, trials_for_cycle
 
 
-def validate(run: str = typer.Option(..., "--run")) -> None:
+def validate(
+    run: str = typer.Option(..., "--run"),
+    cycle: str = typer.Option(..., "--cycle", help="Cycle id in docs/research/trial_log.csv"),
+) -> None:
     s = get_settings()
     run_dir = s.project_root / "runs" / run
     if not run_dir.exists():
         raise typer.BadParameter(f"no run dir {run_dir}")
+    gate = GateWriter(s.state_root)
+    try:
+        trials = trials_for_cycle(s.project_root / "docs" / "research" / "trial_log.csv", cycle)
+    except TrialLogError as exc:
+        gate.revoke()
+        typer.echo(f"GATE FAILED. Reasons:\n  - {exc}")
+        raise typer.Exit(1) from exc
     metrics = json.loads((run_dir / "metrics.json").read_text())
     mc_path = run_dir / "montecarlo.json"
     mc = json.loads(mc_path.read_text()) if mc_path.exists() else {}
@@ -51,9 +62,10 @@ def validate(run: str = typer.Option(..., "--run")) -> None:
         walkforward_folds_passed=int(wf.get("folds_passed", 0)),
         mc_p5_pf=float(mc.get("p5_pf", 0.0)),
         mc_p95_max_dd_pct=float(mc.get("p95_max_dd_pct", 0.0)),
+        oos_t_stat=float(metrics.get("oos_t_stat", 0.0)),
+        trials=trials,
     )
     ok, reasons = evaluate(report)
-    gate = GateWriter(s.state_root)
     if ok:
         p = gate.write_sentinel(report)
         typer.echo(f"GATE PASSED -> {p}")
