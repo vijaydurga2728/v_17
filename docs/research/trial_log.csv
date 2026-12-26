@@ -39,4 +39,5 @@ c35,2026-12-23,New York SSMT: US100 against US30,1,exact,STOPPED,out/c35/VERDICT
 c36,2026-12-23,Hourly gap pullback on US100,1,exact,FAILED,out/c36/VERDICT.md
 c37,2026-12-26,"Turtle Soup 1995 daily rules; one pooled verdict on US100 US500 US30",1,exact,FAILED,out/c37/VERDICT.md
 c38,2026-12-26,"Intraday discovery: 7 markets x 6 times x 3 conditions x 2 directions",252,exact,STOPPED,out/c38/VERDICT.md
-c39,2026-12-26,"80% value-area rule; one pooled verdict on US100 US500 US30",1,exact,PRE-REGISTERED,docs/superpowers/specs/2026-12-26-c39-value-area-80-prereg.md
+c39,2026-12-26,"80% value-area rule; one pooled verdict on US100 US500 US30",1,exact,FAILED,out/c39/VERDICT.md
+c40,2026-12-26,"Rebalancing flow (Harvey-Mazzoleni-Melone): US500 every day by the combined signal",1,exact,PRE-REGISTERED,docs/superpowers/specs/2026-12-26-c40-rebalancing-flow-prereg.md
