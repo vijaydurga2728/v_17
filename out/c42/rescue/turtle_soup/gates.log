@@ -1,0 +1,126 @@
+C:\personal\v_17\scripts\run_c42_three_setups.py:51: UserWarning: no explicit representation of timezones available for np.datetime64
+  ts = d["ts"].to_numpy().astype("datetime64[ns]").astype(np.int64)
+{
+  "setup": "turtle_soup",
+  "stop_buffer_atr": 1.0,
+  "trades": 1409,
+  "pf": 0.8779842393970728,
+  "mean_r": -0.07076938104348439,
+  "total_r": -99.7140578902695,
+  "win_rate": 0.3875088715400994,
+  "null_mean_r": -0.3927236579070187,
+  "p_value": 0.0004997501249375312,
+  "null_values": 2000,
+  "trades_with_a_random_entry": 1409,
+  "pf_p5": 0.785182015914133,
+  "max_dd_r": 102.26395508148399,
+  "dd_p95": 198.45313086674818,
+  "t_stat": -1.9066114404334231,
+  "t_needed": 3.128271311048975,
+  "stress": {
+    "1.5": {
+      "trades": 1409,
+      "pf": 0.825530407656549,
+      "mean_r": -0.10507859938016373
+    },
+    "2.0": {
+      "trades": 1409,
+      "pf": 0.776939255869832,
+      "mean_r": -0.13938781771684303
+    }
+  },
+  "touch_fills": {
+    "trades": 1409,
+    "pf": 0.8779842393970728,
+    "mean_r": -0.07076938104348439
+  },
+  "before_costs": {
+    "pf": 1.1088757537628187,
+    "mean_r": 0.054553713391930034
+  },
+  "gross_gain_over_round_trip_cost": 1.227492232069461,
+  "per_market": {
+    "US100": {
+      "trades": 475,
+      "mean_r": -0.114194589178755
+    },
+    "US30": {
+      "trades": 446,
+      "mean_r": 0.011338404208176719
+    },
+    "US500": {
+      "trades": 488,
+      "mean_r": -0.10354212358034365
+    }
+  },
+  "per_window": {
+    "08:30": {
+      "trades": 804,
+      "mean_r": -0.08323247917818215
+    },
+    "13:30": {
+      "trades": 605,
+      "mean_r": -0.054206850629770355
+    }
+  },
+  "per_side": {
+    "-1": {
+      "trades": 782,
+      "mean_r": -0.11130209191366566
+    },
+    "1": {
+      "trades": 627,
+      "mean_r": -0.020216622031551765
+    }
+  },
+  "per_year": {
+    "2018": {
+      "trades": 196,
+      "mean_r": -0.2500079421769887
+    },
+    "2019": {
+      "trades": 239,
+      "mean_r": -0.0712508143755301
+    },
+    "2020": {
+      "trades": 250,
+      "mean_r": 0.041476146593490165
+    },
+    "2021": {
+      "trades": 249,
+      "mean_r": -0.08501354739587137
+    },
+    "2022": {
+      "trades": 248,
+      "mean_r": -0.042245569952539704
+    },
+    "2023": {
+      "trades": 227,
+      "mean_r": -0.05465779112950994
+    }
+  },
+  "per_reason": {
+    "stop": {
+      "trades": 644,
+      "mean_r": -1.1376045947421134
+    },
+    "target": {
+      "trades": 150,
+      "mean_r": 2.6464210990755266
+    },
+    "time": {
+      "trades": 615,
+      "mean_r": 0.3836424979875162
+    }
+  },
+  "largest_r": 5.854290234560457,
+  "smallest_r": -2.125020233024101,
+  "G1": true,
+  "G2": false,
+  "G3": true,
+  "G4": false,
+  "G5": false,
+  "G6": false,
+  "G7": false,
+  "ALL_PASS": false
+}

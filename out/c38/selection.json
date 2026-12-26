@@ -1,0 +1,16 @@
+{
+  "patterns": 252,
+  "trades": 78438,
+  "qualifying": 0,
+  "passed_each": {
+    "S1": 250,
+    "S2": 3,
+    "S3": 0,
+    "S4": 7,
+    "S5": 34
+  },
+  "positive_mean": 15,
+  "max_t": 1.4185451234471191,
+  "min_t": -7.077071501615832,
+  "frozen": []
+}

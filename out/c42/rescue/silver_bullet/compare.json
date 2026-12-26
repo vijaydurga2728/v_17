@@ -1,0 +1,27 @@
+{
+  "through_1.0": {
+    "main": 1431,
+    "check": 1431,
+    "one_side_only": [],
+    "n_one_side_only": 0,
+    "different": [],
+    "n_different": 0
+  },
+  "through_1.5": {
+    "main": 1431,
+    "check": 1431,
+    "one_side_only": [],
+    "n_one_side_only": 0,
+    "different": [],
+    "n_different": 0
+  },
+  "through_2.0": {
+    "main": 1431,
+    "check": 1431,
+    "one_side_only": [],
+    "n_one_side_only": 0,
+    "different": [],
+    "n_different": 0
+  },
+  "MATCH": true
+}
